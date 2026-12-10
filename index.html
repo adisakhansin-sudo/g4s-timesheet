@@ -1,44 +1,190 @@
-weekday: "short", day: "numeric", month: "short", year: "numeric"
-});
-document.getElementById("realtimeClock").textContent = timeStr;
-document.getElementById("realtimeDate").textContent = dateStr;
-}
-function getTodayISO() {
-const now = new Date();
-const y = now.getFullYear();
-const m = String(now.getMonth() + 1).padStart(2, "0");
-const d = String(now.getDate()).padStart(2, "0");
-return ${y}-${m}-${d};
-}
-function formatThaiDateShort(isoStr) {
-const [y, m, d] = isoStr.split("-").map(Number);
-const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-return ${d} ${months[m - 1]} ${y + 543};
-}
-function formatMoney(num) {
-return Number(num || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-function showToast(msg) {
-const t = document.getElementById("toast");
-t.textContent = msg;
-t.style.display = "block";
-clearTimeout(window._toastTimer);
-window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
-}
-// เริ่มต้นระบบเมื่อโหลดหน้าเว็บ
-window.addEventListener("DOMContentLoaded", () => {
-updateClock();
-setInterval(updateClock, 1000);
-document.getElementById("workDate").value = getTodayISO();
-onDateChange();
-const activeUser = sessionStorage.getItem("g4s_active_user");
-if (activeUser) {
-currentUser = activeUser;
-document.getElementById("activeEmpDisplay").textContent = activeUser;
-document.getElementById("loginBox").style.display = "none";
-document.getElementById("mainApp").style.display = "block";
-loadUserPreferences();
-renderAll();
-}
-});
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>บันทึกเวลาทำงาน</title>
+    <style>
+        :root {
+            --primary: #d32f2f;
+            --primary-dark: #9a0007;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --success: #15803d;
+            --accent: #0f172a;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Segoe UI", Roboto, sans-serif; }
+        body { margin: 0; padding: 10px 10px 75px; background: var(--bg); color: var(--text); line-height: 1.5; }
+        .container { max-width: 720px; margin: 0 auto; }
 
+        /* Header & Real-time Clock */
+        .header {
+            background: linear-gradient(135deg, var(--accent), #1e293b);
+            color: #fff; padding: 14px 16px; border-radius: 12px; margin-bottom: 12px;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .header h1 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 6px; }
+        .clock-box {
+            background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 8px;
+            text-align: right; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .clock-time { font-size: 17px; font-weight: 700; color: #38bdf8; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
+        .clock-date { font-size: 11px; color: #e2e8f0; }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            background: #e2e8f0; padding: 5px; border-radius: 10px; margin-bottom: 12px;
+        }
+        .tab-btn {
+            padding: 10px 6px; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 700;
+            background: transparent; color: #475569; cursor: pointer; transition: 0.2s;
+        }
+        .tab-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+
+        .card {
+            background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+        }
+        .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; color: var(--accent); border-left: 4px solid var(--primary); padding-left: 8px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 11px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+        select, input {
+            width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid var(--border);
+            border-radius: 8px; background: #fff; color: var(--text); outline: none;
+        }
+        select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(211,47,47,0.12); }
+
+        /* Search Input inside Dropdown group */
+        .search-box {
+            margin-bottom: 6px; padding: 8px 10px; font-size: 13.5px;
+            background: #f8fafc; border: 1px solid #94a3b8; border-radius: 8px;
+        }
+
+        /* Status Highlight */
+        select.status-red { background-color: #fef2f2 !important; border-color: #dc2626 !important; color: #b91c1c !important; font-weight: 700; }
+        select.status-blue { background-color: #eff6ff !important; border-color: #2563eb !important; color: #1d4ed8 !important; font-weight: 700; }
+        select.status-warn { background-color: #fffbeb !important; border-color: #d97706 !important; color: #b45309 !important; font-weight: 700; }
+
+        .custom-input-wrap {
+            margin-top: 6px; padding: 8px; background: #f8fafc;
+            border: 1px dashed #94a3b8; border-radius: 8px; display: none;
+        }
+
+        .btn {
+            width: 100%; padding: 12px; font-size: 16px; font-weight: 700; border: none;
+            border-radius: 8px; cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 6px 10px; font-size: 12.5px; width: auto; border-radius: 6px; cursor: pointer; }
+        .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 4px 8px; font-size: 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+        /* Summary Grid */
+        .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .stat-box { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .stat-label { font-size: 11px; color: var(--muted); }
+        .stat-val { font-size: 15px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+        .stat-total { background: #fef2f2; border-color: #fecaca; grid-column: span 2; }
+        .stat-total .stat-val { color: var(--primary); font-size: 21px; }
+
+        /* Logs */
+        .log-item {
+            border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff;
+        }
+        .log-item.log-red { background: #fef2f2; border-color: #fca5a5; }
+        .log-item.log-blue { background: #eff6ff; border-color: #93c5fd; }
+        .log-item.log-warn { background: #fffbeb; border-color: #fcd34d; }
+        .log-info { font-size: 13px; flex: 1; }
+
+        /* Alerts & Holidays */
+        .alert-banner {
+            padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13.5px;
+            border-left: 4px solid #2563eb; background: #eff6ff; color: #1e3a8a;
+        }
+        .alert-banner.danger { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; }
+        .alert-banner.ok { border-left-color: #16a34a; background: #f0fdf4; color: #166534; }
+
+        .holiday-row {
+            display: flex; justify-content: space-between; padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0; font-size: 13px;
+        }
+        .holiday-row.upcoming { background: #fef2f2; font-weight: 700; color: #b91c1c; border-radius: 6px; }
+
+        /* Lock Screen / User Isolation */
+        .user-bar {
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between;
+            align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .lock-overlay {
+            background: #ffffff; border-radius: 12px; padding: 20px; text-align: center;
+            border: 2px solid var(--primary); margin-bottom: 14px;
+        }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 11px 20px; border-radius: 30px;
+            font-size: 14px; font-weight: 600; z-index: 999; display: none;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3); text-align: center; max-width: 92%;
+        }
+        .helper-text { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+        .note-footer { font-size: 11.5px; color: #64748b; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; line-height: 1.45; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- หัวข้อ & นาฬิกา Real-Time -->
+    <div class="header">
+        <div>
+            <h1>🛡️ บันทึกเวลาทำงาน</h1>
+            <div style="font-size:12px; color:#cbd5e1;">ระบบลงเวลาปฏิบัติงานส่วนตัว</div>
+        </div>
+        <div class="clock-box">
+            <div class="clock-time" id="realtimeClock">00:00:00</div>
+            <div class="clock-date" id="realtimeDate">กำลังโหลดวันที่...</div>
+        </div>
+    </div>
+
+    <!-- ระบบเข้าสู่ระบบแยกบัญชีส่วนตัว -->
+    <div id="loginBox" class="lock-overlay">
+        <h3 style="margin:0 0 6px; color:#0f172a;">🔐 เข้าสู่ระบบพนักงาน</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:#64748b;">
+            กรอกรหัสพนักงานและรหัส PIN 4 หลัก เพื่อแยกเก็บข้อมูลส่วนตัว
+        </p>
+        <div class="grid-2" style="text-align:left; max-width:440px; margin:0 auto;">
+            <div class="form-group">
+                <label>รหัสพนักงาน (6 หลัก)</label>
+                <input type="text" id="loginEmpId" maxlength="6" inputmode="numeric" placeholder="เช่น 000001">
+            </div>
+            <div class="form-group">
+                <label>รหัส PIN (4 หลัก)</label>
+                <input type="password" id="loginPin" maxlength="4" inputmode="numeric" placeholder="****">
+            </div>
+        </div>
+        <button class="btn btn-primary" style="max-width:440px;" onclick="unlockAccount()">🔓 เข้าใช้งานระบบ</button>
+    </div>
+
+    <!-- ส่วนเนื้อหาหลักหลังเข้าสู่ระบบ -->
+    <div id="mainApp" style="display:none;">
+        <div class="user-bar">
+            <div style="font-size:13px;">
+                👤 รหัสพนักงาน: <strong id="activeEmpDisplay" style="color:var(--primary); font-size:15px;">-</strong>
+            </div>
+            <button class="btn-outline" onclick="lockAccount()">🔒 เปลี่ยนรหัสพนักงาน</button>
+        </div>
+
+        <!-- เมนูหลัก 3 แท็บ -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tabBtnRecord" onclick="switchTab('record')">📝 ลงเวลา</button>
