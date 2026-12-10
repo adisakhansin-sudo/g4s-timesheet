@@ -1,202 +1,517 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WORK | ระบบบันทึกเวลาทำงาน ข้อมูลพนักงาน & แจ้งเตือนครบวงจร</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #0f172a;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --text: #1e293b;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
-    
-    /* Header */
-    header {
-      background: var(--primary); color: #fff; padding: 14px 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand h1 { margin: 0; font-size: 1.15rem; }
-    .badge-user { background: #1e293b; border: 1px solid #334155; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; color: #38bdf8; }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    
-    button {
-      cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px;
-      font-size: 0.88rem; font-weight: 600; transition: 0.2s;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-success { background: var(--success); color: #fff; width: 100%; padding: 12px; font-size: 1rem; }
-    .btn-success:hover { background: #15803d; }
-    .btn-outline { background: transparent; border: 1px solid #475569; color: #fff; }
-    .btn-outline:hover { background: #1e293b; }
-    .btn-danger-sm { background: #fee2e2; color: var(--danger); padding: 4px 8px; font-size: 0.8rem; }
-    .btn-edit-sm { background: #e0f2fe; color: var(--accent); padding: 4px 8px; font-size: 0.8rem; }
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>G4S Smart Timesheet 2569</title>
+<style>
+:root{--red:#c8102e;--dark:#0f172a;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Sarabun",sans-serif}
+body{margin:0;background:var(--bg);color:var(--dark);padding-bottom:80px}
+.hd{background:linear-gradient(135deg,#c8102e,#88081d);color:#fff;padding:16px 16px 26px;border-radius:0 0 22px 22px;display:flex;justify-content:space-between;align-items:center}
+.ct{max-width:600px;margin:-16px auto 0;padding:0 12px}
+.card{background:var(--card);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);border:1px solid var(--border)}
+.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
+label{display:block;font-size:.82rem;font-weight:700;margin:8px 0 4px;color:#334155}
+input,select{width:100%;padding:11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.94rem;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.st-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:4px}
+.st-btn{border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 2px;text-align:center;font-size:.76rem;font-weight:700;background:#fff;cursor:pointer}
+.st-btn.active{border-color:var(--red);background:#fef2f2;color:var(--red)}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;background:var(--red);color:#fff;font-size:1.02rem;font-weight:700;margin-top:10px;cursor:pointer}
+.btn-sm{padding:6px 10px;font-size:.76rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px;z-index:99}
+.nav button{border:none;background:none;font-size:.74rem;font-weight:700;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.nav button span{font-size:1.2rem}
+.nav button.active{color:var(--red)}
+.pill{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:9px 12px;border-radius:10px;font-size:.82rem;margin-bottom:10px}
+.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:9px 12px;border-radius:10px;font-size:.8rem;margin-bottom:10px}
+.hide{display:none!important}
+.slip-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:.86rem}
+.slip-row:last-child{border-bottom:none}
+.slip-sec{background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:800;font-size:.8rem;color:#334155;margin:10px 0 6px}
+.sin{width:85px;padding:5px;border:1.5px solid #cbd5e1;border-radius:7px;text-align:right;font-weight:700;font-size:.86rem}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.stat-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 4px;text-align:center}
+.hist-item{border:1px solid #e2e8f0;border-radius:12px;padding:11px;margin-bottom:8px;background:#fff}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div><div style="font-size:1.05rem;font-weight:800">🛡️ G4S Smart Timesheet</div><div id="userDisplay" style="font-size:.82rem;opacity:.95;margin-top:2px">👤 ผู้ใช้งาน: พนักงาน (000001)</div></div>
+  <div id="hdInfo" style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:16px;font-size:.75rem;font-weight:700"></div>
+</div>
+<div class="ct">
+  <div class="card" style="padding:8px 12px;display:flex;align-items:center;gap:8px">
+    <span>📅</span><select id="cycleSel" style="border:none;font-weight:700;padding:4px;color:var(--red)" onchange="renderAll()"></select>
+  </div>
+  <div id="latestBox" class="pill">ℹ️ พร้อมบันทึกเวลาทำงาน</div>
 
-    /* Top Live Alert Banners */
-    .top-alerts-wrap {
-      max-width: 960px; margin: 12px auto 0; padding: 0 15px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .top-banner {
-      padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .banner-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
-    .banner-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
-    .banner-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
-    .banner-action {
-      background: #fff; border: 1px solid currentColor; padding: 3px 10px;
-      border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: inherit; cursor: pointer;
-    }
+  <!-- TAB 0: บันทึกเวลาทำงาน -->
+  <div id="pane0" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b id="fTitle" style="font-size:1rem">📝 บันทึกเวลาทำงาน</b>
+      <button type="button" id="cEdit" class="btn-sm hide" onclick="resetForm()">ยกเลิกแก้ไข</button>
+    </div>
+    <form onsubmit="saveRec(event)">
+      <input type="hidden" id="editId">
+      <div class="box">
+        <label style="margin-top:0">1. วันที่ทำงาน (ค่าเริ่มต้นวันที่ล่าสุด)</label>
+        <input type="date" id="wDate" required onchange="checkHol()">
+        <div id="holTag" style="color:#b91c1c;font-size:.8rem;font-weight:700;margin-top:6px" class="hide"></div>
 
-    /* Navigation Tabs (4 Tabs) */
-    .nav-bar { max-width: 960px; margin: 14px auto 0; padding: 0 15px; }
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: #e2e8f0; padding: 6px; border-radius: 12px;
-    }
-    @media (max-width: 650px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
-    .tab-btn {
-      background: transparent; color: #475569; padding: 10px 6px; border-radius: 8px;
-      font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px;
-    }
-    .tab-btn.active {
-      background: #fff; color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-    .notif-dot {
-      background: var(--danger); color: #fff; font-size: 0.72rem; padding: 1px 6px;
-      border-radius: 10px; font-weight: 700; animation: pulse 1.8s infinite;
-    }
-    @keyframes pulse {
-      0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); }
-    }
+        <label>2. สถานะวันทำงาน</label>
+        <div class="st-grid">
+          <div class="st-btn active" data-s="work" onclick="setSt('work')">✅ ทำงาน</div>
+          <div class="st-btn" data-s="off" onclick="setSt('off')">🛑 OFF</div>
+          <div class="st-btn" data-s="sick" onclick="setSt('sick')">🤒 ลาป่วย</div>
+          <div class="st-btn" data-s="personal" onclick="setSt('personal')">📄 ลากิจ</div>
+          <div class="st-btn" data-s="absent" onclick="setSt('absent')">❌ ขาด</div>
+        </div>
+      </div>
 
-    /* Container & Sections */
-    .container { max-width: 960px; margin: 16px auto; padding: 0 15px; }
-    .tab-section { display: none; }
-    .tab-section.active { display: block; }
+      <div class="box" id="workDetailBox" style="margin-bottom:0">
+        <label style="margin-top:0">3. เลือกหมวดหน่วยงาน</label>
+        <select id="catSel" onchange="onCat()">
+          <option value="TRANSIT">🚆 รถไฟฟ้าและทางด่วน</option>
+          <option value="RETAIL">🏬 ห้างสรรพสินค้าและบูติกหรู</option>
+          <option value="OFFICE_BANK">🏢 อาคารสำนักงานและธนาคาร</option>
+          <option value="WAREHOUSE">📦 คลังสินค้าและบ้านพักอาศัย</option>
+          <option value="G4S_HQ">🛡️ สำนักงาน G4S และหอพัก</option>
+          <option value="CUSTOM">✏️ ระบุชื่อหน่วยงานเอง...</option>
+        </select>
 
-    .card {
-      background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 18px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border);
-    }
-    .card-title {
-      font-size: 1.1rem; font-weight: 700; margin: 0 0 15px 0; padding-bottom: 10px;
-      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
+        <div id="siteWrap"><label>เลือกหน่วยงาน</label><select id="siteSel" onchange="onSite()"></select></div>
+        <div id="custWrap" class="hide"><label>ระบุชื่อหน่วยงาน</label><input type="text" id="custSite" placeholder="พิมพ์ชื่อหน่วยงาน..."></div>
 
-    .cycle-strip {
-      max-width: 960px; margin: 12px auto 0; padding: 0 15px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
+        <div id="pointWrap" style="background:#eff6ff;padding:9px;border-radius:9px;margin-top:8px">
+          <label id="pointLbl" style="color:#1d4ed8;margin-top:0">เลือกประจำจุด / สาย</label>
+          <select id="pointSel" onchange="onPoint()"></select>
+          <input type="text" id="custPoint" class="hide" style="margin-top:6px" placeholder="พิมพ์ชื่อประจำจุด เช่น ประตู 1, ลานจอดรถ...">
+          <div id="stnWrap" class="hide" style="margin-top:6px"><label style="color:#1d4ed8;margin-top:0">เลือกสถานี</label><select id="stnSel"></select></div>
+        </div>
 
-    /* Form Elements */
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
-    input, select {
-      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 0.95rem; background: #fff; color: var(--text);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    input[readonly] { background: #f1f5f9; color: #64748b; }
+        <label>เวลาทำงาน (อัตโนมัติตามหน่วยงาน / เปลี่ยนได้)</label>
+        <select id="shiftSel"></select>
+      </div>
 
-    .shift-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip {
-      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px;
-      border-radius: 16px; font-size: 0.8rem; cursor: pointer; font-weight: 500;
-    }
-    .chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+      <button type="submit" id="subBtn" class="btn">💾 บันทึกเวลาทำงาน</button>
+    </form>
+  </div>
+  <!-- TAB 1: สลิปเงินเดือนแนวตั้งสำหรับมือถือ -->
+  <div id="pane1" class="card hide">
+    <div style="border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+      <div><b style="color:var(--red);font-size:1.1rem">G4S PAY SLIP</b><br><small id="spUser">พนักงาน (000001)</small></div>
+      <div style="text-align:right;font-size:.78rem"><b id="spPeriod">-</b><br>เรท: <b id="spRate">50.00</b> บ./ชม.</div>
+    </div>
 
-    .auto-condition-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 0.85rem;
-    }
-    .auto-tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-weight: 600; margin: 2px 4px 2px 0; }
-    .tag-active { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .tag-inactive { background: #e2e8f0; color: #64748b; }
+    <div class="stat-grid">
+      <div class="stat-card"><div style="font-size:.72rem;color:#64748b">วันทำงาน</div><b style="font-size:1.05rem;color:#15803d" id="stWorkDays">0 วัน</b></div>
+      <div class="stat-card"><div style="font-size:.72rem;color:#64748b">ชั่วโมงรวม</div><b style="font-size:1.05rem" id="stTotHrs">0 ชม.</b></div>
+      <div class="stat-card"><div style="font-size:.72rem;color:#64748b">OT รวมทั้งหมด</div><b style="font-size:1.05rem;color:#d97706" id="stOtHrs">0 ชม.</b></div>
+    </div>
 
-    .estimate-box {
-      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px; margin: 15px 0;
-    }
-    .est-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.9rem; }
-    .est-total {
-      margin-top: 10px; padding-top: 10px; border-top: 1px dashed #86efac;
-      display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; color: var(--success);
-    }
+    <div class="slip-sec">💰 รายการเงินได้ (INCOME)</div>
+    <div class="slip-row"><span>ค่าแรงวันทำงานปกติ (8 ชม.แรก)</span><b id="spWage">0.00</b></div>
+    <div class="slip-row"><span>ค่าล่วงเวลาวันปกติ (OT 1.25x)</span><b id="spOt">0.00</b></div>
+    <div class="slip-row"><span>วันหยุดนักขัตฤกษ์ (ทำงาน 2x / OFF 8 ชม.)</span><b id="spHol">0.00</b></div>
+    <div class="slip-row"><span>OT วันหยุดนักขัตฤกษ์ (3x)</span><b id="spHolOt">0.00</b></div>
+    <div class="slip-row"><span>🔥 เซเว่นเดย์ 7-Day (<span id="sp7Cnt">0</span> ครั้ง × 8 ชม.)</span><b id="sp7Day">0.00</b></div>
+    <div class="slip-row"><span>🤒 ลาป่วย (ใบแพทย์) / 📄 ลากิจ</span><b id="spLeave">0.00</b></div>
+    <div class="slip-row"><span>รางวัล / เบี้ยขยันรายวัน (Inc A.)</span><b id="spIncA">0.00</b></div>
+    <div class="slip-row"><span>เงินพิเศษรายเดือน (SP A. ≥26 วัน)</span><b id="spSpA">0.00</b></div>
+    <div class="slip-row"><span>รายได้อื่นๆ (กรอกเพิ่มได้)</span><input type="number" class="sin" id="inOInc" value="0" oninput="renderAll()"></div>
+    <div class="slip-row" style="background:#f0fdf4;padding:8px;border-radius:8px;font-weight:800;color:#15803d"><span>รวมเงินได้ทั้งหมด</span><span id="spTotInc">0.00</span></div>
 
-    /* Profile Header Box */
-    .profile-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .profile-section-title {
-      font-size: 0.95rem; font-weight: 700; color: var(--accent);
-      margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--border);
-    }
+    <div class="slip-sec">➖ รายการเงินหัก (DEDUCTIONS)</div>
+    <div class="slip-row"><span>ประกันสังคม (5% สูงสุดตามตั้งค่า)</span><b id="spSso">0.00</b></div>
+    <div class="slip-row"><span>ค่าประกันชีวิต</span><input type="number" class="sin" id="inLife" value="60" oninput="renderAll()"></div>
+    <div class="slip-row"><span>เบิกล่วงหน้า / ADV express</span><input type="number" class="sin" id="inAdv" value="0" oninput="renderAll()"></div>
+    <div class="slip-row"><span>หักอื่นๆ</span><input type="number" class="sin" id="inODed" value="0" oninput="renderAll()"></div>
+    <div class="slip-row" style="background:#fef2f2;padding:8px;border-radius:8px;font-weight:800;color:#b91c1c"><span>รวมเงินหักทั้งหมด</span><span id="spTotDed">0.00</span></div>
 
-    /* Stats & Tables */
-    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px; text-align: center; }
-    .stat-item { background: #f8fafc; padding: 10px 6px; border-radius: 8px; border: 1px solid var(--border); }
-    .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
-    .stat-lbl { font-size: 0.75rem; color: var(--muted); }
+<div style="background:linear-gradient(135deg,#c8102e,#88081d);color:#fff;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+  <span style="font-weight:700">💵 เงินได้สุทธิ (NET INCOME)</span>
+  <span style="font-size:1.3rem;font-weight:800" id="spNet">฿0.00</span>
+</div>
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: #f8fafc; font-weight: 700; color: #475569; }
-    tr.row-absent { background: #fef2f2; }
-    .badge-status { padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-    .st-work { background: #dcfce7; color: #166534; }
-    .st-off { background: #f1f5f9; color: #475569; }
-    .st-leave { background: #fef3c7; color: #92400e; }
-    .st-absent { background: #fee2e2; color: #991b1b; }
+<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:12px;font-size:.76rem;color:#334155;line-height:1.55">
+  <b style="color:#c8102e;display:block;margin-bottom:4px">📌 หลักเกณฑ์การคำนวณ (คิดเต็มชั่วโมง ไม่หักพัก)</b>
+  <div>• <b>วันปกติ:</b> 8 ชม.แรก 1.0x | เกิน 8 ชม. OT 1.25x + เบี้ยขยันรายวัน</div>
+  <div>• <b>นักขัตฯ / 7-Day:</b> 8 ชม.แรก 2.0x | เกิน 8 ชม. OT 2.5x + เบี้ยขยัน (ถ้า OFF นักขัตฯ ได้ 8 ชม. 1.0x)</div>
+  <div>• <b>ลาป่วย / ลากิจ:</b> ได้ค่าแรง 8 ชม. (1.0x) | <b>OFF / ขาด:</b> 0 บาท</div>
+  <div>• <b>7-Day & โบนัส:</b> ทำงานติดกัน 7 วัน (แยกนับ 16-สิ้นเดือน และ 1-15) | ครบ 26 วัน รับเงินพิเศษ SP A.</div>
+  <div>• <b>ประกันสังคม:</b> หัก 5% จากฐาน (ค่าแรงปกติ + วันลา) สูงสุดไม่เกินยอดตั้งค่า</div>
+</div>
+</div>
 
-    /* Pay Slip */
-    .slip-emp-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; margin-bottom: 14px; font-size: 0.88rem;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    }
-    @media (max-width: 600px) { .slip-emp-box { grid-template-columns: 1fr; } }
-    .payslip-input { width: 110px; text-align: right; padding: 5px 8px; font-size: 0.9rem; }
-    .net-income-box {
-      background: var(--primary); color: #fff; padding: 16px; border-radius: 10px;
-      display: flex; justify-content: space-between; align-items: center; margin-top: 15px;
-      font-size: 1.2rem; font-weight: 700;
-    }
-    .law-note {
-      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px;
-      font-size: 0.82rem; color: #92400e; margin-top: 14px; line-height: 1.55;
-    }
+  <!-- TAB 2: ประวัติ + ประวัติส่วนตัว + ประวัติการแก้ไข -->
+  <div id="pane2" class="card hide">
+    <div class="box" style="background:#eff6ff;border-color:#bfdbfe">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><b style="color:#1e40af" id="profName">👤 ชื่อ-สกุล: ยังไม่ได้ระบุ</b><div style="font-size:.78rem;color:#3b82f6" id="profSub">รหัส: 000001 | ตำแหน่ง: รปภ.</div></div>
+        <button type="button" class="btn-sm" onclick="toggleAudit()">🕒 ประวัติแก้ไข</button>
+      </div>
+    </div>
 
-    /* Notification Cards */
-    .alert-card {
-      border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; border-left: 5px solid; line-height: 1.55;
-    }
-    .alert-danger { background: #fef2f2; border-color: var(--danger); color: #7f1d1d; }
-    .alert-info { background: #eff6ff; border-color: var(--accent); color: #1e3a8a; }
-    .alert-success { background: #f0fdf4; border-color: var(--success); color: #14532d; }
-    .alert-warning { background: #fffbeb; border-color: var(--warning); color: #78350f; }
+    <div id="auditBox" class="box hide" style="background:#fffbeb;border-color:#fde68a">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:.82rem;color:#92400e">🕒 บันทึกประวัติการแก้ไข/ลบเวลา</b>
+        <button type="button" class="btn-sm" onclick="toggleAudit()">ปิด</button>
+      </div>
+      <div id="auditList" style="font-size:.76rem;max-height:140px;overflow-y:auto"></div>
+    </div>
 
-    .missing-date-chip {
-      display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #fca5a5;
-      color: var(--danger); padding: 4px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
-      margin: 4px 4px 0 0; cursor: pointer;
-    }
+    <div id="missBox" class="warn hide"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b>📋 รายการลงเวลาในงวดนี้</b>
+      <button type="button" class="btn-sm" onclick="exportCSV()">📥 โหลด CSV</button>
+    </div>
+    <input type="text" id="qBox" placeholder="🔍 ค้นหาหน่วยงาน / จุด / สถานะ..." style="margin-bottom:8px" oninput="renderAll()">
+    <div id="histList"></div>
+  </div>
+
+  <!-- TAB 3: ตั้งค่า & จัดการหน่วยงาน + ประจำจุด -->
+  <div id="pane3" class="card hide">
+    <b>👤 ข้อมูลส่วนตัวพนักงาน & อัตราค่าจ้าง</b>
+    <div class="row"><div><label>รหัสพนักงาน</label><input type="text" id="cfgId" value="000001"></div><div><label>ชื่อ-นามสกุล</label><input type="text" id="cfgName" placeholder="ระบุชื่อพนักงาน"></div></div>
+    <div class="row"><div><label>ตำแหน่ง / เขต</label><input type="text" id="cfgPos" value="รปภ. / PoolGuards"></div><div><label>ค่าแรงรายวัน (8 ชม.)</label><input type="number" id="cfgWage" value="400"></div></div>
+    <div class="row"><div><label>เบี้ยขยันรายวัน (Inc A.)</label><input type="number" id="cfgIncA" value="120"></div><div><label>เบี้ยขยันรายเดือน (≥26 วัน)</label><input type="number" id="cfgMInc" value="1000"></div></div>
+    <div class="row"><div><label>ประกันสังคมสูงสุด (บาท)</label><input type="number" id="cfgSso" value="540"></div><div><label>รหัส PIN (ป้องกันแก้/ลบ)</label><input type="password" id="cfgPin" maxlength="6" placeholder="เช่น 1234"></div></div>
+    <label>ลิงก์ Google Sheets Web App</label><input type="text" id="cfgUrl" placeholder="https://google.com...">
+    <button type="button" class="btn" onclick="saveCfg()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+
+    <hr style="margin:14px 0;border:none;border-top:1px solid #e2e8f0">
+    <b>🏢 จัดการเพิ่ม / แก้ไข / ลบ หน่วยงานประจำ</b>
+    <div class="row">
+      <select id="mngCat" onchange="syncMngSites()">
+        <option value="TRANSIT">🚆 รถไฟฟ้าและทางด่วน</option><option value="RETAIL">🏬 ห้างสรรพสินค้าและบูติกหรู</option>
+        <option value="OFFICE_BANK">🏢 อาคารสำนักงานและธนาคาร</option><option value="WAREHOUSE">📦 คลังสินค้าและบ้านพักอาศัย</option>
+        <option value="G4S_HQ">🛡️ สำนักงาน G4S และหอพัก</option>
+      </select>
+      <input type="text" id="newSiteName" placeholder="ชื่อหน่วยงานใหม่...">
+    </div>
+    <div class="row" style="margin-top:6px">
+      <input type="text" id="newSiteShift" value="07:00-19:00" placeholder="เวลา เช่น 07:00-19:00">
+      <button type="button" class="btn-sm" onclick="addCustomSite()">➕ เพิ่มหน่วยงาน</button>
+    </div>
+    <div id="mngSiteList" style="margin-top:6px"></div>
+
+    <hr style="margin:14px 0;border:none;border-top:1px solid #e2e8f0">
+    <b>📍 จัดการเพิ่ม / แก้ไข / ลบ ประจำจุดของแต่ละหน่วยงาน</b>
+    <label style="margin-top:4px">เลือกหน่วยงานที่ต้องการเพิ่มจุดย่อย</label>
+    <select id="mngPointSite" onchange="renderMngPoints()"></select>
+    <div class="row" style="margin-top:6px">
+      <input type="text" id="newPtName" placeholder="ชื่อจุด เช่น ประตู 1, ชั้น B1">
+      <input type="text" id="newPtShift" value="07:00-19:00" placeholder="เวลา เช่น 07:00-19:00">
+    </div>
+    <button type="button" class="btn-sm" style="margin-top:6px;width:100%" onclick="addCustomPoint()">➕ เพิ่มประจำจุดเข้าหน่วยงานนี้</button>
+    <div id="mngPointList" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- แถบเมนูด้านล่าง -->
+<div class="nav">
+  <button type="button" class="active" onclick="goTab(0)"><span>📝</span>ลงเวลา</button>
+  <button type="button" onclick="goTab(1)"><span>🧾</span>สลิปเงิน</button>
+  <button type="button" onclick="goTab(2)"><span>📋</span>ประวัติ</button>
+  <button type="button" class="nav-btn" onclick="goTab(3)"><span>⚙️</span>ตั้งค่า</button>
+</div>
+<script>
+const K_R='g4s_records_2569',K_C='g4s_settings_2569',K_S='g4s_custom_sites_2569',K_P='g4s_custom_points_2569',K_A='g4s_audit_2569';
+const HOL={'2026-01-01':'วันขึ้นปีใหม่','2026-01-02':'ชดเชยปีใหม่','2026-03-03':'วันมาฆบูชา','2026-04-06':'วันจักรี','2026-04-13':'วันสงกรานต์','2026-04-14':'วันสงกรานต์','2026-04-15':'วันสงกรานต์','2026-05-01':'วันแรงงาน','2026-05-04':'วันฉัตรมงคล','2026-05-31':'วันวิสาขบูชา','2026-06-01':'ชดเชยวิสาขบูชา','2026-06-03':'เฉลิมฯ พระราชินี','2026-07-28':'เฉลิมฯ ร.10','2026-07-29':'วันอาสาฬหบูชา','2026-08-12':'วันแม่แห่งชาติ','2026-10-13':'วันนวมินทรมหาราช','2026-10-23':'วันปิยมหาราช','2026-12-05':'วันพ่อแห่งชาติ','2026-12-10':'วันรัฐธรรมนูญ','2026-12-31':'วันสิ้นปี'};
+const SHIFTS='07:00-19:00|19:00-07:00|20:00-08:00|11:00-23:00|10:30-22:00|09:00-21:00|18:00-06:00|08:30-17:30|08:00-17:00'.split('|');
+
+const DATA={
+  TRANSIT:{
+    'Easy Pass':{p:'ด่านพระราม 9@19:00-07:00|ด่านอโศก@19:00-07:00|ด่านศรีนครินทร์@19:00-07:00|ด่านบางนา@19:00-07:00|ด่านแจ้งวัฒนะ@19:00-07:00|ด่านประชาชื่น@19:00-07:00',l:'เลือกด่าน Easy Pass'},
+    'MRT':{p:'สายสีน้ำเงิน (กะเช้า)@07:00-19:00|สายสีน้ำเงิน (กะดึก)@19:00-07:00|สายสีม่วง (กะเช้า)@07:00-19:00|สายสีม่วง (กะดึก)@19:00-07:00|ศูนย์ซ่อมบำรุงพระราม 9@07:00-19:00',l:'เลือกสาย MRT / จุด'},
+    'BTS':{p:'สายสีเขียว (สุขุมวิท กะดึก)@19:00-07:00|สายสีเขียว (สุขุมวิท กะเช้า)@07:00-19:00|สายสีลม (กะดึก)@19:00-07:00|สายสีลม (กะเช้า)@07:00-19:00|สายสีทอง@19:00-07:00',l:'เลือกสาย BTS',stn:1}
+  },
+  RETAIL:{
+    'Dior EmQuartier':{p:'G floor@07:00-19:00|M floor@07:00-19:00|ห้องสต็อก (Stock)@07:00-19:00|จุดรับส่งสินค้า@07:00-19:00',l:'เลือกประจำจุด (Floor)'},
+    'CHANEL EmQuartier':{p:'หน้าประตูหลัก (Main Entrance)@07:00-19:00|ห้อง VIP@07:00-19:00|จุดรับส่งสินค้า@07:00-19:00',l:'เลือกประจำจุด'},
+    'The Rest/D':{p:'จุดต้อนรับหลัก@07:00-19:00|จุดตรวจพื้นที่@07:00-19:00',l:'เลือกประจำจุด'},
+    'Bank of America':{p:'โถงต้อนรับ (Lobby)@07:00-19:00|หน้าห้องมั่นคง@07:00-19:00',l:'เลือกประจำจุด'},
+    'Dior Siam Paragon':{p:'ชั้น M (Main Boutique)@07:00-19:00|ชั้น 1@07:00-19:00|จุดตรวจกระเป๋า@07:00-19:00|ห้องสต็อก@07:00-19:00',l:'เลือกประจำจุด'},
+    'BVLGARI Siam Paragon':{p:'ชั้น M (Main Boutique)@07:00-19:00|จุดตรวจเข้า-ออก@07:00-19:00|ห้องสต็อก@07:00-19:00',l:'เลือกประจำจุด'},
+    'เซ็นทรัลเวิลด์ พลาซ่า':{p:'ประตูทางเข้าหลัก@07:00-19:00|ลานจอดรถ@07:00-19:00|จุดรับส่งสินค้า (Loading)@07:00-19:00|สายตรวจลาดตระเวน@07:00-19:00',l:'เลือกประจำจุด'},
+    'CHANEL Embassy':{p:'หน้าประตูหลัก@07:00-19:00|ชั้น G@07:00-19:00|ห้อง VIP@07:00-19:00',l:'เลือกประจำจุด'},
+    'Fashion Island':{p:'ประตูทางเข้าหลัก@11:00-23:00|ลานจอดรถ@11:00-23:00|จุดรับส่งสินค้า@11:00-23:00|ลาดตระเวนรอบศูนย์ฯ@11:00-23:00',l:'เลือกประจำจุด'},
+    'BVLGARI Iconsiam':{p:'ชั้น M (ICONLUXE)@10:30-22:00|จุดรับส่งสินค้า@10:30-22:00',l:'เลือกประจำจุด'},
+    'Dior Iconsiam':{p:'ชั้น M (ICONLUXE)@09:00-21:00|ชั้น 1@09:00-21:00|จุดรับส่งสินค้า@09:00-21:00',l:'เลือกประจำจุด'}
+  },
+  OFFICE_BANK:{
+    'ธนาคารฮ่องกง (HSBC)':{p:'ล็อบบี้ชั้น 1 (เช้า)@07:00-19:00|ชั้นผู้บริหาร (เช้า)@07:00-19:00|ห้องมั่นคง (เช้า)@07:00-19:00|ตรวจตราอาคาร (กะดึก)@19:00-07:00',l:'เลือกประจำจุด HSBC'},
+    'Park Silom':{p:'ล็อบบี้หลัก (Lobby)@07:00-19:00|จุดแลกบัตร (Visitor)@07:00-19:00|ลานจอดรถ@07:00-19:00|จุดรับส่งสินค้า (Loading)@07:00-19:00',l:'เลือกประจำจุด'},
+    'Rasa Two':{p:'ล็อบบี้หลัก@07:00-19:00|จุดแลกบัตร@07:00-19:00|ลานจอดรถ@07:00-19:00',l:'เลือกประจำจุด'},
+    'Google':{p:'ล็อบบี้ต้อนรับ (Reception)@08:30-17:30|ชั้นสำนักงาน@08:30-17:30|จุดลงทะเบียนผู้มาติดต่อ@08:30-17:30',l:'เลือกประจำจุด'}
+  },
+  WAREHOUSE:{
+    'SPX':{p:'ประตูทางเข้า-ออกรถขนส่ง@20:00-08:00|จุดตรวจคัดแยกพัสดุ@20:00-08:00|ลานจอดรถบรรทุก@20:00-08:00',l:'เลือกประจำจุดคลังสินค้า'},
+    'บ้านคุณกรรณิการ์':{p:'ป้อมหน้าบ้าน@20:00-08:00|ตรวจตรารอบบริเวณ (กะดึก)@20:00-08:00',l:'เลือกประจำจุด'}
+  },
+  G4S_HQ:{
+    'Office 16 ศรีนครินทร์':{p:'ป้อมประตูหน้า@07:00-19:00|อาคารสำนักงานใหญ่@07:00-19:00|ลานจอดรถ@07:00-19:00',l:'เลือกประจำจุด'},
+    'หอพักเหม่งจ๋าย':{p:'ป้อมทางเข้าหอพัก (19:00-07:00)@19:00-07:00|ป้อมทางเข้าหอพัก (18:00-06:00)@18:00-06:00',l:'เลือกกะประจำจุดหอพัก'}
+  }
+};
+
+const STN={
+  green:'N24 คูคต|N23 แยก คปอ.|N22 พิพิธภัณฑ์กองทัพอากาศ|N21 รพ.ภูมิพลฯ|N20 สะพานใหม่|N19 สายหยุด|N18 พหลโยธิน 59|N17 วัดพระศรีฯ|N16 กรมทหารราบ 11|N15 บางบัว|N14 กรมป่าไม้|N13 ม.เกษตรฯ|N12 เสนานิคม|N11 รัชโยธิน|N10 พหลโยธิน 24|N9 ห้าแยกลาดพร้าว|N8 หมอชิต|N7 สะพานควาย|N5 อารีย์|N4 สนามเป้า|N3 อนุสาวรีย์ชัยฯ|N2 พญาไท|N1 ราชเทวี|CEN สยาม|E1 ชิดลม|E2 เพลินจิต|E3 นานา|E4 อโศก|E5 พร้อมพงษ์|E6 ทองหล่อ|E7 เอกมัย|E8 พระโขนง|E9 อ่อนนุช|E10 บางจาก|E11 ปุณณวิถี|E12 อุดมสุข|E13 บางนา|E14 แบริ่ง|E15 สำโรง|E16 ปู่เจ้า|E17 ช้างเอราวัณ|E18 รร.นายเรือ|E19 ปากน้ำ|E20 ศรีนครินทร์|E21 แพรกษา|E22 สายลวด|E23 เคหะฯ',
+  silom:'W1 สนามกีฬาฯ|CEN สยาม|S1 ราชดำริ|S2 ศาลาแดง|S3 ช่องนนทรี|S4 เซนต์หลุยส์|S5 สุรศักดิ์|S6 สะพานตากสิน|S7 กรุงธนบุรี|S8 วงเวียนใหญ่|S9 โพธิ์นิมิตร|S10 ตลาดพลู|S11 วุฒากาศ|S12 บางหว้า',
+  gold:'G1 กรุงธนบุรี|G2 เจริญนคร|G3 คลองสาน'
+};
+const TH_M='ม.ค.|ก.พ.|มี.ค.|เม.ย.|พ.ค.|มิ.ย.|ก.ค.|ส.ค.|ก.ย.|ต.ค.|พ.ย.|ธ.ค.'.split('|');
+let cfg={empId:'000001',empName:'',pos:'รปภ. / PoolGuards',dailyWage:400,incentiveA:120,monthlyIncentive:1000,ssoMax:540,pin:'',sheetUrl:''};
+let recs=new Array(),cSites={},cPts={},audits=new Array(),curSt='work';
+
+window.onload=()=>{
+  try{
+    if(localStorage.getItem(K_C))cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(K_C)));
+    if(localStorage.getItem(K_R))recs=JSON.parse(localStorage.getItem(K_R));
+    if(localStorage.getItem(K_S))cSites=JSON.parse(localStorage.getItem(K_S));
+    if(localStorage.getItem(K_P))cPts=JSON.parse(localStorage.getItem(K_P));
+    if(localStorage.getItem(K_A))audits=JSON.parse(localStorage.getItem(K_A));
+  }catch(e){}
+  const shSel=document.getElementById('shiftSel');
+  SHIFTS.forEach(s=>{let o=document.createElement('option');o.value=o.textContent=s;shSel.appendChild(o);});
+  document.getElementById('cfgId').value=cfg.empId||'000001';document.getElementById('cfgName').value=cfg.empName||'';
+  document.getElementById('cfgPos').value=cfg.pos||'รปภ. / PoolGuards';document.getElementById('cfgWage').value=cfg.dailyWage;
+  document.getElementById('cfgIncA').value=cfg.incentiveA;document.getElementById('cfgMInc').value=cfg.monthlyIncentive;
+  document.getElementById('cfgSso').value=cfg.ssoMax;document.getElementById('cfgPin').value=cfg.pin||'';document.getElementById('cfgUrl').value=cfg.sheetUrl||'';
+  const sel=document.getElementById('cycleSel');
+  for(let m=1;m<=12;m++){let pm=m-1||12,o=document.createElement('option');o.value='2026-'+String(m).padStart(2,'0');o.textContent='งวด '+TH_M.at(m-1)+' 2569 (16 '+TH_M.at(pm-1)+' - 15 '+TH_M.at(m-1)+')';sel.appendChild(o);}
+  const td=new Date().toISOString().slice(0,10);document.getElementById('wDate').value=td;sel.value=getCyc(td);
+  onCat();checkHol();syncMngSites();renderAll();
+};
+function pinOk(){if(!cfg.pin)return 1;const p=prompt('🔒 กรอกรหัส PIN:');if(p===cfg.pin)return 1;alert('❌ PIN ไม่ถูกต้อง');return 0;}
+function logAudit(msg){audits.unshift(new Date().toLocaleString('th-TH')+' : '+msg);if(audits.length>50)audits.pop();localStorage.setItem(K_A,JSON.stringify(audits));}
+function toggleAudit(){document.getElementById('auditBox').classList.toggle('hide');}
+function getCyc(d){let p=d.split('-'),y=+p.at(0),m=+p.at(1),day=+p.at(2);if(day>=16){m++;if(m>12){m=1;y++;}}return y+'-'+String(m).padStart(2,'0');}
+function goTab(i){for(let n=0;n<4;n++){document.getElementById('pane'+n).classList.toggle('hide',n!==i);document.querySelectorAll('.nav button').item(n).classList.toggle('active',n===i);}renderAll();}
+function setSt(s){curSt=s;document.querySelectorAll('.st-btn').forEach(b=>b.classList.toggle('active',b.dataset.s===s));document.getElementById('workDetailBox').classList.toggle('hide',s!=='work');}
+function checkHol(){const d=document.getElementById('wDate').value,t=document.getElementById('holTag');if(HOL[d]){t.textContent='🎉 วันหยุดนักขัตฤกษ์ G4S: '+HOL[d]+' (คำนวณเรทนักขัตฯ อัตโนมัติ)';t.classList.remove('hide');}else t.classList.add('hide');}
+function onCat(){const c=document.getElementById('catSel').value;document.getElementById('siteWrap').classList.toggle('hide',c==='CUSTOM');document.getElementById('custWrap').classList.toggle('hide',c!=='CUSTOM');if(c!=='CUSTOM'){const s=document.getElementById('siteSel');s.innerHTML='';Object.keys(DATA[c]||{}).forEach(k=>{let o=document.createElement('option');o.value=o.textContent=k;s.appendChild(o);});(cSites[c]||[]).forEach(x=>{let o=document.createElement('option');o.value=o.textContent=x.name;s.appendChild(o);});onSite();}else{const ps=document.getElementById('pointSel');ps.innerHTML='';let o=document.createElement('option');o.value='CUSTOM_PT@07:00-19:00';o.textContent='✏️ ระบุประจำจุดเอง...';ps.appendChild(o);onPoint();}}
+function onSite(){const c=document.getElementById('catSel').value,k=document.getElementById('siteSel').value,info=(DATA[c]||{})[k],cust=(cSites[c]||[]).find(x=>x.name===k),sw=document.getElementById('stnWrap');document.getElementById('pointLbl').textContent=(info&&info.l)||'เลือกประจำจุด';const ps=document.getElementById('pointSel');ps.innerHTML='';let basePts=(info&&info.p)?info.p.split('|'):new Array();(cPts[k]||[]).forEach(x=>basePts.push(x.name+'@'+x.shift));if(!basePts.length)basePts.push('จุดประจำหลัก@'+(cust?cust.shift:'07:00-19:00'));basePts.forEach(x=>{let a=x.split('@'),o=document.createElement('option');o.value=x;o.textContent=a.at(0);ps.appendChild(o);});let oc=document.createElement('option');oc.value='CUSTOM_PT@07:00-19:00';oc.textContent='✏️ ระบุประจำจุดเอง...';ps.appendChild(oc);sw.classList.toggle('hide',!(info&&info.stn));onPoint();}
+function shiftToHrs(sh){
+  if(!sh||!sh.includes('-'))return 12;
+  const a=sh.split('-'),p1=a.at(0).split(':'),p2=a.at(1).split(':');
+  let m1=(+p1.at(0))*60+(+p1.at(1)),m2=(+p2.at(0))*60+(+p2.at(1));
+  if(m2<=m1)m2+=1440;
+  return (m2-m1)/60;
+}
+function calcDay(r){
+  const hr=cfg.dailyWage/8,isHol=!!HOL[r.date],h=r.status==='work'?shiftToHrs(r.shift):0;
+  let w=0,ot=0,hol=0,holOt=0,lv=0,inc=0,hrs=0;
+  if(r.status==='work'){
+    hrs=h;inc=cfg.incentiveA;
+    if(isHol){const b=Math.min(h,8),o=Math.max(0,h-8);hol=b*hr*2;holOt=o*hr*2.5;}
+    else{const b=Math.min(h,8),o=Math.max(0,h-8);w=b*hr;ot=o*hr*1.25;}
+  }else if(r.status==='off'&&isHol){hrs=8;hol=cfg.dailyWage;}
+  else if(r.status==='sick'||r.status==='personal'){hrs=8;lv=cfg.dailyWage;}
+  return{w,ot,hol,holOt,lv,inc,hrs,tot:w+ot+hol+holOt+lv+inc,isHol};
+}
+function count7Days(cycList){
+  let p1=0,p2=0,streak=0;
+  const s1=cycList.filter(r=>+r.date.slice(8)>=16),s2=cycList.filter(r=>+r.date.slice(8)<=15);
+  s1.forEach(r=>{if(r.status==='work'){streak++;if(streak===7){p1++;streak=0;}}else streak=0;});
+  streak=0;
+  s2.forEach(r=>{if(r.status==='work'){streak++;if(streak===7){p2++;streak=0;}}else streak=0;});
+  return p1+p2;
+}
+function saveRec(e){
+  e.preventDefault();
+  const eid=document.getElementById('editId').value;
+  if(eid&&!pinOk())return;
+  const d=document.getElementById('wDate').value,c=document.getElementById('catSel').value;
+  let sf='';
+  if(curSt==='work'){
+    sf=c==='CUSTOM'?(document.getElementById('custSite').value||'ทั่วไป'):document.getElementById('siteSel').value;
+    const ptVal=document.getElementById('pointSel').value.split('@').at(0);
+    const ptName=ptVal==='CUSTOM_PT'?(document.getElementById('custPoint').value.trim()||'จุดทั่วไป'):ptVal;
+    sf+=' - '+ptName;
+    if(!document.getElementById('stnWrap').classList.contains('hide'))sf+=' ('+document.getElementById('stnSel').value+')';
+  }else sf=curSt==='off'?'OFF (หยุดประจำสัปดาห์)':curSt==='sick'?'ลาป่วย (มีใบรับรองแพทย์)':curSt==='personal'?'ลากิจ':'ขาดงาน';
+  const sh=curSt==='work'?document.getElementById('shiftSel').value:'-';
+  const obj={id:eid?+eid:Date.now(),date:d,status:curSt,cat:c,site:sf,shift:sh};
+  if(eid){
+    const i=recs.findIndex(x=>x.id===+eid);
+    if(i>-1){logAudit('แก้ไขวันที่ '+d+' ('+recs.at(i).site+' -> '+sf+')');recs.splice(i,1,obj);}
+  }else{
+    const i=recs.findIndex(x=>x.date===d);
+    if(i>-1){if(!pinOk())return;logAudit('บันทึกทับวันที่ '+d+' ('+sf+')');recs.splice(i,1,obj);}
+    else{recs.push(obj);logAudit('เพิ่มบันทึกวันที่ '+d+' ('+sf+')');}
+  }
+  localStorage.setItem(K_R,JSON.stringify(recs));
+  if(cfg.sheetUrl)fetch(cfg.sheetUrl,{method:'POST',mode:'no-cors',body:JSON.stringify(obj)}).catch(()=>{});
+  document.getElementById('cycleSel').value=getCyc(d);
+  resetForm();renderAll();alert('💾 บันทึกเวลาทำงานเรียบร้อย!');
+}
+function editRec(id){
+  if(!pinOk())return;
+  const r=recs.find(x=>x.id===id);if(!r)return;
+  goTab(0);
+  document.getElementById('editId').value=r.id;
+  document.getElementById('fTitle').textContent='✏️ แก้ไขวันที่ '+r.date;
+  document.getElementById('cEdit').classList.remove('hide');
+  document.getElementById('subBtn').textContent='✅ บันทึกการแก้ไข';
+  document.getElementById('wDate').value=r.date;checkHol();setSt(r.status);
+  if(r.status==='work'){
+    document.getElementById('catSel').value=r.cat||'CUSTOM';onCat();
+    if((r.cat||'CUSTOM')==='CUSTOM')document.getElementById('custSite').value=r.site;
+    document.getElementById('shiftSel').value=r.shift;
+  }
+}
+function resetForm(){
+  document.getElementById('editId').value='';
+  document.getElementById('fTitle').textContent='📝 บันทึกเวลาทำงาน';
+  document.getElementById('cEdit').classList.add('hide');
+  document.getElementById('subBtn').textContent='💾 บันทึกเวลาทำงาน';
+  document.getElementById('custPoint').value='';
+  setSt('work');onSite();
+}
+function delRec(id){
+  if(pinOk()&&confirm('ลบรายการนี้?')){
+    const r=recs.find(x=>x.id===id);
+    if(r)logAudit('ลบรายการวันที่ '+r.date+' ('+r.site+')');
+    recs=recs.filter(x=>x.id!==id);
+    localStorage.setItem(K_R,JSON.stringify(recs));renderAll();
+  }
+}
+function saveCfg(){
+  if(!pinOk())return;
+  cfg={empId:document.getElementById('cfgId').value||'000001',empName:document.getElementById('cfgName').value,pos:document.getElementById('cfgPos').value,dailyWage:+document.getElementById('cfgWage').value||400,incentiveA:+document.getElementById('cfgIncA').value||0,monthlyIncentive:+document.getElementById('cfgMInc').value||0,ssoMax:+document.getElementById('cfgSso').value||0,pin:document.getElementById('cfgPin').value,sheetUrl:document.getElementById('cfgUrl').value};
+  localStorage.setItem(K_C,JSON.stringify(cfg));logAudit('อัปเดตการตั้งค่าข้อมูลส่วนตัว/ค่าจ้าง');renderAll();alert('บันทึกการตั้งค่าเรียบร้อย');
+}
+function syncMngSites(){
+  const c=document.getElementById('mngCat').value,box=document.getElementById('mngSiteList'),ptSel=document.getElementById('mngPointSite');
+  box.innerHTML='';ptSel.innerHTML='';
+  Object.keys(DATA[c]||{}).forEach(k=>{let o=document.createElement('option');o.value=o.textContent=k;ptSel.appendChild(o);});
+  (cSites[c]||[]).forEach((x,i)=>{
+    let o=document.createElement('option');o.value=o.textContent=x.name;ptSel.appendChild(o);
+    const d=document.createElement('div');d.style='display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #e2e8f0;font-size:.8rem';
+    const sp=document.createElement('span');sp.textContent=x.name+' ['+x.shift+']';
+    const g=document.createElement('div'),b1=document.createElement('button'),b2=document.createElement('button');
+    b1.type=b2.type='button';b1.className=b2.className='btn-sm';b1.textContent='✏️';b2.textContent='🗑️';
+    b1.onclick=()=>editCustomSite(c,i);b2.onclick=()=>delCustomSite(c,i);
+    g.appendChild(b1);g.appendChild(b2);d.appendChild(sp);d.appendChild(g);box.appendChild(d);
+  });
+  renderMngPoints();
+}
+function addCustomSite(){
+  const c=document.getElementById('mngCat').value,n=document.getElementById('newSiteName').value.trim(),sh=document.getElementById('newSiteShift').value.trim()||'07:00-19:00';
+  if(!n)return alert('กรุณาพิมพ์ชื่อหน่วยงาน');
+  cSites[c]=cSites[c]||new Array();cSites[c].push({name:n,shift:sh});
+  localStorage.setItem(K_S,JSON.stringify(cSites));document.getElementById('newSiteName').value='';
+  onCat();syncMngSites();logAudit('เพิ่มหน่วยงาน: '+n);
+}
+function editCustomSite(c,idx){
+  if(!pinOk())return;
+  const item=cSites[c].at(idx),nn=prompt('แก้ไขชื่อหน่วยงาน:',item.name),ns=prompt('แก้ไขเวลาทำงาน:',item.shift);
+  if(nn&&ns){cSites[c].splice(idx,1,{name:nn.trim(),shift:ns.trim()});localStorage.setItem(K_S,JSON.stringify(cSites));onCat();syncMngSites();}
+}
+function delCustomSite(c,idx){
+  if(pinOk()&&confirm('ลบหน่วยงานนี้?')){cSites[c].splice(idx,1);localStorage.setItem(K_S,JSON.stringify(cSites));onCat();syncMngSites();}
+}
+function addCustomPoint(){
+  const st=document.getElementById('mngPointSite').value,n=document.getElementById('newPtName').value.trim(),sh=document.getElementById('newPtShift').value.trim()||'07:00-19:00';
+  if(!st||!n)return alert('กรุณาเลือกหน่วยงานและพิมพ์ชื่อจุดประจำ');
+  cPts[st]=cPts[st]||new Array();cPts[st].push({name:n,shift:sh});
+  localStorage.setItem(K_P,JSON.stringify(cPts));document.getElementById('newPtName').value='';
+  onSite();renderMngPoints();logAudit('เพิ่มประจำจุด: '+st+' - '+n);
+}
+function editCustomPoint(st,idx){
+  if(!pinOk())return;
+  const item=cPts[st].at(idx),nn=prompt('แก้ไขชื่อประจำจุด:',item.name),ns=prompt('แก้ไขเวลาประจำจุด:',item.shift);
+  if(nn&&ns){cPts[st].splice(idx,1,{name:nn.trim(),shift:ns.trim()});localStorage.setItem(K_P,JSON.stringify(cPts));onSite();renderMngPoints();}
+}
+function delCustomPoint(st,idx){
+  if(pinOk()&&confirm('ลบประจำจุดนี้?')){cPts[st].splice(idx,1);localStorage.setItem(K_P,JSON.stringify(cPts));onSite();renderMngPoints();}
+}
+function renderMngPoints(){
+  const st=document.getElementById('mngPointSite').value,box=document.getElementById('mngPointList');
+  box.innerHTML='';
+  (cPts[st]||[]).forEach((x,i)=>{
+    const d=document.createElement('div');d.style='display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #e2e8f0;font-size:.8rem';
+    const sp=document.createElement('span');sp.textContent='📍 '+x.name+' ['+x.shift+']';
+    const g=document.createElement('div'),b1=document.createElement('button'),b2=document.createElement('button');
+    b1.type=b2.type='button';b1.className=b2.className='btn-sm';b1.textContent='✏️';b2.textContent='🗑️';
+    b1.onclick=()=>editCustomPoint(st,i);b2.onclick=()=>delCustomPoint(st,i);
+    g.appendChild(b1);g.appendChild(b2);d.appendChild(sp);d.appendChild(g);box.appendChild(d);
+  });
+}
+function getMissing(cyc,list){
+  const p=cyc.split('-'),y=+p.at(0),m=+p.at(1);let py=y,pm=m-1;if(pm<1){pm=12;py--;}
+  const st=new Date(py,pm-1,16),en=new Date(y,m-1,15),td=new Date(),lim=en<td?en:td,set=new Set(list.map(r=>r.date)),miss=new Array();
+  for(let d=new Date(st);d<=lim;d.setDate(d.getDate()+1)){
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(!set.has(iso))miss.push(iso.slice(8)+'/'+iso.slice(5,7));
+  }
+  return miss;
+}
+function renderAll(){
+  const hr=cfg.dailyWage/8,uName=cfg.empName||'พนักงาน';
+  document.getElementById('userDisplay').textContent='👤 ผู้ใช้งาน: '+uName+' ('+cfg.empId+')';
+  document.getElementById('profName').textContent='👤 ชื่อ-สกุล: '+uName;
+  document.getElementById('profSub').textContent='รหัส: '+cfg.empId+' | ตำแหน่ง: '+cfg.pos;
+  document.getElementById('spUser').textContent=uName+' ('+cfg.empId+')';
+  document.getElementById('spRate').textContent=hr.toFixed(2);
+  const cyc=document.getElementById('cycleSel').value,list=recs.filter(r=>getCyc(r.date)===cyc).sort((a,b)=>a.date.localeCompare(b.date));
+  if(recs.length){const l=recs.at(-1);document.getElementById('latestBox').textContent='✅ บันทึกล่าสุด: '+l.date+' • '+l.site+' ('+l.shift+')';}
+  const miss=getMissing(cyc,list),mb=document.getElementById('missBox');
+  if(miss.length){mb.classList.remove('hide');mb.textContent='⚠️ วันที่ยังไม่ลงเวลา ('+miss.length+' วัน): '+miss.join(', ');}else mb.classList.add('hide');
+
+  const al=document.getElementById('auditList');al.innerHTML='';
+  audits.forEach(t=>{const p=document.createElement('div');p.style='padding:3px 0;border-bottom:1px solid #fde68a';p.textContent=t;al.appendChild(p);});
+
+  let wd=0,th=0,otH=0,pw=0,po=0,ph=0,pho=0,plv=0,pi=0;
+  list.forEach(r=>{
+    const c=calcDay(r);
+    if(r.status==='work'){wd++;otH+=Math.max(0,c.hrs-8);}
+    th+=c.hrs;pw+=c.w;po+=c.ot;ph+=c.hol;pho+=c.holOt;plv+=c.lv;pi+=c.inc;
+  });
+  const cnt7=count7Days(list),pay7=cnt7*cfg.dailyWage,spA=wd>=26?cfg.monthlyIncentive:0;
+
+  const q=(document.getElementById('qBox').value||'').toLowerCase(),hl=document.getElementById('histList');hl.innerHTML='';
+  list.filter(r=>r.site.toLowerCase().includes(q)||r.date.includes(q)).forEach(r=>{
+    const c=calcDay(r),it=document.createElement('div');it.className='hist-item';
+    const top=document.createElement('div');top.style='display:flex;justify-content:space-between;font-weight:700;font-size:.86rem';
+    const d1=document.createElement('span');d1.textContent=r.date+(c.isHol?' 🎉':'');
+    const d2=document.createElement('span');d2.style='color:#16a34a';d2.textContent='฿'+c.tot.toFixed(0);
+    top.appendChild(d1);top.appendChild(d2);
+    const mid=document.createElement('div');mid.style='font-size:.8rem;color:#475569;margin:4px 0';mid.textContent=r.site+(r.shift!=='-'?' | เวลา '+r.shift+' ('+c.hrs+' ชม.)':'');
+    const bot=document.createElement('div');bot.style='display:flex;gap:6px;justify-content:flex-end';
+    const b1=document.createElement('button'),b2=document.createElement('button');
+    b1.type=b2.type='button';b1.className=b2.className='btn-sm';b1.textContent='✏️ แก้ไข';b2.textContent='🗑️ ลบ';
+    b1.onclick=()=>editRec(r.id);b2.onclick=()=>delRec(r.id);
+    bot.appendChild(b1);bot.appendChild(b2);it.appendChild(top);it.appendChild(mid);it.appendChild(bot);hl.appendChild(it);
+  });
+
+  const sel=document.getElementById('cycleSel');
+  document.getElementById('spPeriod').textContent=sel.selectedIndex>=0?sel.options.item(sel.selectedIndex).textContent:cyc;
+  document.getElementById('stWorkDays').textContent=wd+' วัน';
+  document.getElementById('stTotHrs').textContent=(th+cnt7*8)+' ชม.';
+  document.getElementById('stOtHrs').textContent=otH+' ชม.';
+
+  const oInc=+document.getElementById('inOInc').value||0,totInc=pw+po+ph+pho+pay7+plv+pi+spA+oInc;
+  const sso=Math.min(Math.round((pw+plv)*0.05),cfg.ssoMax);
+  const totDed=sso+(+document.getElementById('inLife').value||0)+(+document.getElementById('inAdv').value||0)+(+document.getElementById('inODed').value||0);
+
+  document.getElementById('spWage').textContent=pw.toFixed(2);document.getElementById('spOt').textContent=po.toFixed(2);
+  document.getElementById('spHol').textContent=ph.toFixed(2);document.getElementById('spHolOt').textContent=pho.toFixed(2);
+  document.getElementById('sp7Cnt').textContent=cnt7;document.getElementById('sp7Day').textContent=pay7.toFixed(2);
+  document.getElementById('spLeave').textContent=plv.toFixed(2);document.getElementById('spIncA').textContent=pi.toFixed(2);
+  document.getElementById('spSpA').textContent=spA.toFixed(2);document.getElementById('spTotInc').textContent=totInc.toFixed(2);
+  document.getElementById('spSso').textContent=sso.toFixed(2);document.getElementById('spTotDed').textContent=totDed.toFixed(2);
+  document.getElementById('spNet').textContent='฿'+(totInc-totDed).toFixed(2);
+}
+
+function exportCSV(){
+  const cyc=document.getElementById('cycleSel').value,list=recs.filter(r=>getCyc(r.date)===cyc);
+  let csv='\uFEFFวันที่,สถานะ,หน่วยงานและประจำจุด,เวลา,ชั่วโมง,รวมเงิน\n';
+  list.forEach(r=>{const c=calcDay(r);csv+=r.date+','+r.status+',"'+r.site+'",'+r.shift+','+c.hrs+','+c.tot+'\n';});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='G4S_'+cyc+'.csv';a.click();
+}
+</script>
+</body>
+</html>
