@@ -2,261 +2,199 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ระบบลงเวลาปฏิบัติงาน G4S - 2569</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORK | ระบบบันทึกเวลาทำงาน ข้อมูลพนักงาน & แจ้งเตือนครบวงจร</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --primary: #d32f2f;
-      --primary-dark: #9a0007;
-      --secondary: #1e293b;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
       --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #0f172a;
+      --border: #e2e8f0;
+      --text: #1e293b;
       --muted: #64748b;
-      --border: #cbd5e1;
-      --success: #16a34a;
-      --warning: #ea580c;
-      --info: #0284c7;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     
     /* Header */
-    .header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white;
-      padding: 16px;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    header {
+      background: var(--primary); color: #fff; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
-    .header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
-    .header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
-
-    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
-
-    /* Card */
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-      border: 1px solid #e2e8f0;
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 1.15rem; }
+    .badge-user { background: #1e293b; border: 1px solid #334155; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; color: #38bdf8; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px;
+      font-size: 0.88rem; font-weight: 600; transition: 0.2s;
     }
-    .card-title { font-size: 1rem; font-weight: 700; margin: 0 0 12px; color: var(--secondary); display: flex; align-items: center; justify-content: space-between; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; width: 100%; padding: 12px; font-size: 1rem; }
+    .btn-success:hover { background: #15803d; }
+    .btn-outline { background: transparent; border: 1px solid #475569; color: #fff; }
+    .btn-outline:hover { background: #1e293b; }
+    .btn-danger-sm { background: #fee2e2; color: var(--danger); padding: 4px 8px; font-size: 0.8rem; }
+    .btn-edit-sm { background: #e0f2fe; color: var(--accent); padding: 4px 8px; font-size: 0.8rem; }
 
-    /* Form Controls */
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--secondary); }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
+    /* Top Live Alert Banners */
+    .top-alerts-wrap {
+      max-width: 960px; margin: 12px auto 0; padding: 0 15px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    input[readonly] { background: #f8fafc; color: var(--muted); }
-
-    /* Buttons */
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.2s, transform 0.1s;
+    .top-banner {
+      padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-success { background: var(--success); color: white; }
-    .btn-secondary { background: var(--secondary); color: white; }
-    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--secondary); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; border-radius: 8px; }
+    .banner-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .banner-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .banner-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .banner-action {
+      background: #fff; border: 1px solid currentColor; padding: 3px 10px;
+      border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: inherit; cursor: pointer;
+    }
 
-    /* Navigation Tabs */
+    /* Navigation Tabs (4 Tabs) */
+    .nav-bar { max-width: 960px; margin: 14px auto 0; padding: 0 15px; }
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-      background: #e2e8f0;
-      padding: 5px;
-      border-radius: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: #e2e8f0; padding: 6px; border-radius: 12px;
     }
+    @media (max-width: 650px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
     .tab-btn {
-      padding: 9px 4px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--secondary);
-      cursor: pointer;
+      background: transparent; color: #475569; padding: 10px 6px; border-radius: 8px;
+      font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-
-    /* Status Badges */
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
-    .badge-work { background: #dcfce7; color: #166534; }
-    .badge-off { background: #f1f5f9; color: #475569; }
-    .badge-leave { background: #fef3c7; color: #92400e; }
-    .badge-holiday { background: #fee2e2; color: #991b1b; }
-
-    /* Holiday Alert Box */
-    .holiday-banner {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-top: 6px;
-      display: none;
+    .tab-btn.active {
+      background: #fff; color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .notif-dot {
+      background: var(--danger); color: #fff; font-size: 0.72rem; padding: 1px 6px;
+      border-radius: 10px; font-weight: 700; animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); }
     }
 
-    /* Summary Grid */
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 10px; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); }
-    .stat-val { font-size: 1.1rem; font-weight: 700; color: var(--secondary); margin-top: 2px; }
-    .stat-val.highlight { color: var(--success); }
+    /* Container & Sections */
+    .container { max-width: 960px; margin: 16px auto; padding: 0 15px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
 
-    /* Pay Slip Rows */
-    .pay-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.9rem; }
-    .pay-row:last-child { border-bottom: none; }
-    .pay-total { font-size: 1.1rem; font-weight: 700; color: var(--primary); border-top: 2px solid var(--border); padding-top: 10px; margin-top: 6px; }
-
-    /* Log List */
-    .log-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
-    .log-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .log-date { font-weight: 700; font-size: 0.95rem; }
-    .log-detail { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
-
-    /* Toast Notification */
-    #toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 30px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s;
-      text-align: center;
-      max-width: 90%;
+    .card {
+      background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border);
     }
-    #toast.show { opacity: 1; }
+    .card-title {
+      font-size: 1.1rem; font-weight: 700; margin: 0 0 15px 0; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
 
-    .hidden { display: none !important; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  </style>
-</head>
-<body>
+    .cycle-strip {
+      max-width: 960px; margin: 12px auto 0; padding: 0 15px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
 
-  <div class="header">
-    <h1>🛡️ ระบบบันทึกเวลาทำงาน G4S</h1>
-    <p id="headerSub">ประจำปี 2569 (ฐานค่าจ้าง & OT อัตราใหม่)</p>
-  </div>
+    /* Form Elements */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input, select {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    input[readonly] { background: #f1f5f9; color: #64748b; }
 
-  <div class="container">
-    <!-- LOGIN SCREEN -->
-    <div id="loginScreen" class="card">
-      <div class="card-title">🔐 เข้าสู่ระบบพนักงาน</div>
-      <div class="form-group">
-        <label>รหัสพนักงาน (6 หลัก)</label>
-        <input type="text" id="loginEmpId" placeholder="ตัวอย่าง: 000001" maxlength="6" inputmode="numeric" />
-      </div>
-      <div class="form-group">
-        <label>รหัสผ่าน PIN (4 หลัก)</label>
-        <input type="password" id="loginPin" placeholder="ตั้งหรือกรอก PIN 4 หลัก" maxlength="4" inputmode="numeric" />
-      </div>
-      <button type="button" class="btn btn-primary" onclick="handleLogin()">🔓 เข้าใช้งานระบบ</button>
-      <p style="font-size: 0.78rem; color: var(--muted); margin-top: 10px; text-align: center;">
-        * หากเข้าใช้งานครั้งแรก ระบบจะบันทึกรหัส PIN นี้ไว้สำหรับรหัสพนักงานของคุณอัตโนมัติ
-      </p>
-    </div>
+    .shift-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px;
+      border-radius: 16px; font-size: 0.8rem; cursor: pointer; font-weight: 500;
+    }
+    .chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    <!-- MAIN APP SCREEN -->
-    <div id="appScreen" class="hidden">
-      <!-- User Info Bar -->
-      <div class="card" style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;">
-        <div>
-          <div style="font-size: 0.8rem; color: var(--muted);">รหัสพนักงาน</div>
-          <div style="font-weight: 700; font-size: 1rem;" id="displayEmpId">000001</div>
-        </div>
-        <div style="display: flex; gap: 6px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="changePinPrompt()">🔑 เปลี่ยน PIN</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="logout()">ออก</button>
-        </div>
-      </div>
+    .auto-condition-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 0.85rem;
+    }
+    .auto-tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-weight: 600; margin: 2px 4px 2px 0; }
+    .tag-active { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tag-inactive { background: #e2e8f0; color: #64748b; }
 
-      <!-- Navigation Tabs -->
-      <div class="tabs">
-        <button type="button" class="tab-btn active" onclick="switchTab('record', this)">📝 ลงเวลา</button>
-        <button type="button" class="tab-btn" onclick="switchTab('summary', this)">💰 สรุปค่าแรง</button>
-        <button type="button" class="tab-btn" onclick="switchTab('alerts', this)">🔔 แจ้งเตือน</button>
-      </div>
+    .estimate-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px; margin: 15px 0;
+    }
+    .est-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 0.9rem; }
+    .est-total {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed #86efac;
+      display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; color: var(--success);
+    }
 
-      <!-- TAB 1: RECORD WORK -->
-      <div id="tab-record">
-        <div class="card">
-          <div class="card-title">📅 บันทึกการปฏิบัติงานประจำวัน</div>
-          
-          <div class="form-group">
-            <label>วันที่ปฏิบัติงาน</label>
-            <input type="date" id="workDate" onchange="checkHolidayAndConditions()" />
-            <div id="holidayAlert" class="holiday-banner"></div>
-          </div>
+    /* Profile Header Box */
+    .profile-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .profile-section-title {
+      font-size: 0.95rem; font-weight: 700; color: var(--accent);
+      margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--border);
+    }
 
-          <div class="form-group">
-            <label>สถานะการทำงาน</label>
-            <select id="workStatus" onchange="toggleWorkFields()">
-              <option value="work">🟢 ปฏิบัติงาน</option>
-              <option value="off">⚪ วันหยุดประจำสัปดาห์ (OFF)</option>
-              <option value="holiday_work">🔴 ปฏิบัติงานวันหยุดนักขัตฤกษ์</option>
-              <option value="sick">🟡 ลาป่วย (มีใบรับรอง/ตามสิทธิ์)</option>
-              <option value="personal">🟠 ลากิจ</option>
-              <option value="vacation">🔵 ลาพักร้อน</option>
-              <option value="absent">❌ ขาดงาน</option>
-            </select>
-          </div>
+    /* Stats & Tables */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 15px; text-align: center; }
+    .stat-item { background: #f8fafc; padding: 10px 6px; border-radius: 8px; border: 1px solid var(--border); }
+    .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); }
 
-          <div id="workLocationFields">
-            <div class="form-group">
-              <label>หมวดงาน</label>
-              <select id="categorySelect" onchange="updateAgencies()">
-                <option value="">-- เลือกหมวดงาน --</option>
-              </select>
-            </div>
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: #475569; }
+    tr.row-absent { background: #fef2f2; }
+    .badge-status { padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .st-work { background: #dcfce7; color: #166534; }
+    .st-off { background: #f1f5f9; color: #475569; }
+    .st-leave { background: #fef3c7; color: #92400e; }
+    .st-absent { background: #fee2e2; color: #991b1b; }
 
-            <div class="form-group">
-              <label>หน่วยงาน / สายรถไฟฟ้า</label>
-              <select id="agencySelect" onchange="updateStations()">
-                <option value="">-- เลือกหน่วยงาน --</option>
-              </select>
-            </div>
+    /* Pay Slip */
+    .slip-emp-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-bottom: 14px; font-size: 0.88rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    @media (max-width: 600px) { .slip-emp-box { grid-template-columns: 1fr; } }
+    .payslip-input { width: 110px; text-align: right; padding: 5px 8px; font-size: 0.9rem; }
+    .net-income-box {
+      background: var(--primary); color: #fff; padding: 16px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; margin-top: 15px;
+      font-size: 1.2rem; font-weight: 700;
+    }
+    .law-note {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px;
+      font-size: 0.82rem; color: #92400e; margin-top: 14px; line-height: 1.55;
+    }
 
-            <div class="form-group">
-              <label>ค้นหาจุดประจำ / สถานี (พิมพ์เพื่อกรอง)</label>
+    /* Notification Cards */
+    .alert-card {
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; border-left: 5px solid; line-height: 1.55;
+    }
+    .alert-danger { background: #fef2f2; border-color: var(--danger); color: #7f1d1d; }
+    .alert-info { background: #eff6ff; border-color: var(--accent); color: #1e3a8a; }
+    .alert-success { background: #f0fdf4; border-color: var(--success); color: #14532d; }
+    .alert-warning { background: #fffbeb; border-color: var(--warning); color: #78350f; }
+
+    .missing-date-chip {
+      display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #fca5a5;
+      color: var(--danger); padding: 4px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      margin: 4px 4px 0 0; cursor: pointer;
