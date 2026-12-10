@@ -3,1153 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>บันทึกเวลาทำงาน G4S (Cloud Sync Edition)</title>
+<title>บันทึกเวลาทำงาน G4S</title>
 <style>
   :root {
-    --primary: #d90429;
-    --primary-dark: #9b001c;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --success: #16a34a;
-    --warning: #ca8a04;
-    --danger: #dc2626;
-    --info: #2563eb;
+    --primary: #d90429; --primary-dark: #9b001c; --bg: #f1f5f9; --card: #ffffff;
+    --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding-bottom: 40px;
-    font-size: 15px;
-    line-height: 1.4;
-  }
-  .header {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    color: #fff;
-    padding: 16px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
-  .status-badge {
-    background: rgba(22, 163, 74, 0.2);
-    color: #4ade80;
-    border: 1px solid #4ade80;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .status-badge.offline {
-    background: rgba(234, 179, 8, 0.2);
-    color: #facc15;
-    border-color: #facc15;
-  }
-  .container { max-width: 680px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
-  .card {
-    background: var(--card);
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    border: 1px solid var(--border);
-  }
-  .card-title {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 12px 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #0f172a;
-  }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 40px; font-size: 15px; line-height: 1.4; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { margin: 0; font-size: 17px; }
+  .status-badge { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid #4ade80; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .status-badge.offline { background: rgba(234, 179, 8, 0.2); color: #facc15; border-color: #facc15; }
+  .container { max-width: 680px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); border-radius: 14px; padding: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .card-title { font-size: 16px; font-weight: 700; margin: 0 0 12px 0; color: #0f172a; }
   label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-  select, input[type="text"], input[type="password"], input[type="date"], input[type="url"] {
-    width: 100%;
-    padding: 12px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    font-size: 15px;
-    background: #fff;
-    color: var(--text);
-    appearance: none;
-  }
+  .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .label-row label { margin-bottom: 0; }
+  select, input[type="text"], input[type="password"], input[type="date"], input[type="time"], input[type="url"] { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: #fff; color: var(--text); }
   select:focus, input:focus { outline: none; border-color: var(--primary); }
   .row-flex { display: flex; gap: 8px; align-items: center; }
-  .btn {
-    border: none;
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: transform 0.1s, opacity 0.2s;
-  }
+  .btn { border: none; border-radius: 10px; padding: 11px 13px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
   .btn:active { transform: scale(0.98); }
   .btn-primary { background: var(--primary); color: #fff; width: 100%; font-size: 16px; padding: 14px; }
   .btn-dark { background: #1e293b; color: #fff; white-space: nowrap; }
   .btn-success { background: var(--success); color: #fff; }
   .btn-outline { background: #f8fafc; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-xs { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
   .btn-sm { padding: 8px 10px; font-size: 13px; }
-  .payday-banner {
-    margin-top: 10px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1e40af;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-
-  /* Status Radio Grid */
-  .status-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
+  .payday-banner { margin-top: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
   .status-option input { display: none; }
-  .status-option label {
-    margin: 0;
-    padding: 11px 10px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    background: #f8fafc;
-    cursor: pointer;
-    display: block;
-    transition: all 0.15s;
-  }
-  .status-option input:checked + label {
-    background: #fef2f2;
-    border-color: var(--primary);
-    color: var(--primary-dark);
-    box-shadow: 0 2px 6px rgba(217, 4, 41, 0.15);
-  }
-
-  /* Summary Grid */
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-  .stat-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-  }
+  .status-option label { margin: 0; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text); background: #f8fafc; cursor: pointer; }
+  .status-option input:checked + label { background: #fef2f2; border-color: var(--primary); color: var(--primary-dark); }
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
   .stat-label { font-size: 12px; color: var(--muted); }
-  .stat-val { font-size: 18px; font-weight: 700; color: #0f172a; margin: 2px 0; }
+  .stat-val { font-size: 17px; font-weight: 700; color: #0f172a; margin: 2px 0; }
   .stat-sub { font-size: 11px; color: var(--muted); }
-  .bonus-bar {
-    margin-top: 12px;
-    background: #fefce8;
-    border: 1px solid #fde047;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #854d0e;
-  }
-  .progress-track {
-    height: 8px;
-    background: #fef08a;
-    border-radius: 99px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
+  .bonus-bar { margin-top: 10px; background: #fefce8; border: 1px solid #fde047; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #854d0e; }
+  .progress-track { height: 8px; background: #fef08a; border-radius: 99px; overflow: hidden; margin-top: 6px; }
   .progress-fill { height: 100%; background: #eab308; width: 0%; transition: width 0.3s; }
-  .total-net {
-    margin-top: 12px;
-    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-    color: #fff;
-    padding: 14px;
-    border-radius: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .total-net span:last-child { font-size: 22px; }
-
-  /* Action Tools Grid */
-  .tools-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  /* Accordion */
-  details {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    background: #f8fafc;
-  }
+  .total-net { margin-top: 10px; background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #fff; padding: 13px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .total-net span:last-child { font-size: 21px; }
+  .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #f8fafc; }
   summary { font-weight: 700; font-size: 14px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
   summary::-webkit-details-marker { display: none; }
-  .holiday-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
-  .holiday-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #fff; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px;
-  }
-
-  /* Log Cards */
+  .manage-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .manage-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; }
   .log-list { display: flex; flex-direction: column; gap: 10px; }
-  .log-card {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    background: #fff;
-    position: relative;
-  }
-  .log-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px dashed var(--border);
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-  }
-  .log-date { font-weight: 700; font-size: 15px; }
+  .log-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; }
+  .log-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 7px; margin-bottom: 7px; }
+  .log-date { font-weight: 700; font-size: 14px; }
   .log-badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #e2e8f0; }
-  .sync-tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  .sync-tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-left: 5px; }
   .sync-ok { background: #dcfce7; color: #166534; }
   .sync-wait { background: #fef9c3; color: #854d0e; }
   .log-meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-  .log-breakdown {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    background: #f8fafc;
-    padding: 8px;
-    border-radius: 8px;
-    font-size: 12px;
-  }
+  .log-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #f8fafc; padding: 8px; border-radius: 8px; font-size: 12px; }
   .log-breakdown div span { display: block; color: var(--muted); font-size: 11px; }
-  .log-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
-  }
+  .log-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); }
   .log-total { font-weight: 700; color: var(--success); font-size: 16px; }
-
-  /* Modal */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
-    display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
-  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
   .modal-backdrop.active { display: flex; }
-  .modal-box {
-    background: #fff; width: 100%; max-width: 400px; border-radius: 16px; padding: 18px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  }
+  .modal-box { background: #fff; width: 100%; max-width: 420px; border-radius: 16px; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); max-height: 85vh; overflow-y: auto; }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .modal-header h3 { margin: 0; font-size: 16px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.25); z-index: 2000; transition: transform 0.25s ease; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>📋 บันทึกเวลา ทำงาน</h1>
-  <span class="status-badge" id="cloudStatusBadge">☁️ เชื่อมต่อ Sheets แล้ว</span>
+  <h1>📋 บันทึกเวลาทำงาน G4S</h1>
+  <span class="status-badge" id="cloudStatusBadge">☁️ เชื่อมต่อออนไลน์</span>
 </div>
 
 <div class="container">
-  <!-- Employee & Cycle Section -->
   <div class="card">
-    <label>🪪 รหัสพนักงานผู้ใช้งาน (แยกข้อมูลอิสระ + ล็อก PIN)</label>
+    <label>🪪 รหัสพนักงาน (แยกข้อมูลอิสระ + ล็อก PIN)</label>
     <div class="row-flex" style="margin-bottom: 12px;">
       <select id="empSelect"></select>
-      <button class="btn btn-dark" onclick="openAddEmpModal()">➕ เพิ่มรหัส 6 หลัก</button>
+      <button class="btn btn-dark" onclick="openModal('empModal')">➕ เพิ่มรหัส</button>
     </div>
 
-    <label>📅 เลือกรอบตัดยอด (16 เดือนก่อน – 15 เดือนถัดไป)</label>
+    <label>📅 รอบตัดยอด (วันที่ 16 – 15)</label>
     <select id="cycleSelect"></select>
     <div class="payday-banner" id="paydayInfo">💵 วันรับเงินเดือน: กำลังตรวจสอบ...</div>
-    <div class="hint">* ซ่อนรอบเก่าเกิน 2 เดือนอัตโนมัติ (ย้อนดูได้ 2 เดือน)</div>
   </div>
 
-  <!-- Form Entry Section -->
   <div class="card">
     <div class="card-title">✍ ลงบันทึกเวลาทำงาน</div>
 
     <div style="margin-bottom: 12px;">
-      <label>1. เลือกวันที่ (เฉพาะช่วงรอบตัดยอดปัจจุบัน)</label>
+      <label>1. วันที่ปฏิบัติงาน</label>
       <select id="workDate"></select>
     </div>
 
-    <label>2. เลือกสถานะการทำงาน</label>
+    <label>2. สถานะการทำงาน</label>
     <div class="status-grid">
-      <div class="status-option">
-        <input type="radio" name="workStatus" id="st_work" value="work" checked>
-        <label for="st_work">✅ มาทำงาน</label>
-      </div>
-      <div class="status-option">
-        <input type="radio" name="workStatus" id="st_holiday2x" value="holiday2x">
-        <label for="st_holiday2x">⭐ ทำงานวันหยุด (2 แรง)</label>
-      </div>
-      <div class="status-option">
-        <input type="radio" name="workStatus" id="st_sick" value="sick">
-        <label for="st_sick">🏥 ลาป่วย (ได้ 8 ชม.)</label>
-      </div>
-      <div class="status-option">
-        <input type="radio" name="workStatus" id="st_personal" value="personal">
-        <label for="st_personal">📝 ลากิจ (ไม่คิดเงิน)</label>
-      </div>
-      <div class="status-option">
-        <input type="radio" name="workStatus" id="st_off" value="off">
-        <label for="st_off">🔴 OFF (หยุด)</label>
-      </div>
-      <div class="status-option">
-        <input type="radio" name="workStatus" id="st_absent" value="absent">
-        <label for="st_absent">❌ ขาดงาน</label>
-      </div>
+      <div class="status-option"><input type="radio" name="workStatus" id="st_work" value="work" checked><label for="st_work">✅ มาทำงาน</label></div>
+      <div class="status-option"><input type="radio" name="workStatus" id="st_holiday2x" value="holiday2x"><label for="st_holiday2x">⭐ ทำงานวันหยุด (2 แรง)</label></div>
+      <div class="status-option"><input type="radio" name="workStatus" id="st_sick" value="sick"><label for="st_sick">🏥 ลาป่วย (ได้ 8 ชม.)</label></div>
+      <div class="status-option"><input type="radio" name="workStatus" id="st_personal" value="personal"><label for="st_personal">📝 ลากิจ (ไม่คิดเงิน)</label></div>
+      <div class="status-option"><input type="radio" name="workStatus" id="st_off" value="off"><label for="st_off">🔴 OFF (หยุด)</label></div>
+      <div class="status-option"><input type="radio" name="workStatus" id="st_absent" value="absent"><label for="st_absent">❌ ขาดงาน</label></div>
     </div>
 
     <div id="workDetailsGroup">
       <div style="margin-bottom: 12px;">
-        <label>3. หน่วยงาน</label>
-        <select id="siteSelect">
-          <option value="">-- แตะเลือกหน่วยงาน --</option>
-          <option value="สำนักงานใหญ่ / คลังสินค้า">สำนักงานใหญ่ / คลังสินค้า</option>
-          <option value="จุดตรวจ A (กะเช้า/ดึก)">จุดตรวจ A (กะเช้า/ดึก)</option>
-          <option value="จุดตรวจ B (ศูนย์กระจายสินค้า)">จุดตรวจ B (ศูนย์กระจายสินค้า)</option>
-          <option value="หน่วยเคลื่อนที่ / คาราวาน">หน่วยเคลื่อนที่ / คาราวาน</option>
-          <option value="ไซต์งานพิเศษ (เฉพาะกิจ)">ไซต์งานพิเศษ (เฉพาะกิจ)</option>
-        </select>
+        <div class="label-row">
+          <label>3. หน่วยงาน / ไซต์งาน</label>
+          <button type="button" class="btn btn-outline btn-xs" onclick="openSiteModal()">⚙️ เพิ่ม/ลบหน่วยงาน</button>
+        </div>
+        <select id="siteSelect"></select>
       </div>
 
       <div style="margin-bottom: 14px;">
-        <label>4. ช่วงเวลาเข้า-ออก (คิดเต็มชั่วโมง ไม่มีหักพัก)</label>
-        <select id="shiftSelect">
-          <option value="">-- แตะเลือกช่วงเวลา --</option>
-          <option value="8|0|08:00 - 16:00 (8 ชม.)">08:00 - 16:00 (8 ชม. ปกติ)</option>
-          <option value="8|4|07:00 - 19:00 (12 ชม.)">07:00 - 19:00 (8 ชม. + OT 4 ชม.)</option>
-          <option value="8|4|19:00 - 07:00 (12 ชม.)">19:00 - 07:00 (8 ชม. + OT 4 ชม.)</option>
-          <option value="8|2|08:00 - 18:00 (10 ชม.)">08:00 - 18:00 (8 ชม. + OT 2 ชม.)</option>
-          <option value="8|8|08:00 - 24:00 (16 ชม.)">08:00 - 24:00 (ควง 2 กะ 16 ชม.)</option>
-        </select>
-      </div>
-    </div>
-
-    <button class="btn btn-primary" id="saveBtn" onclick="saveRecord()">💾 บันทึกข้อมูล & ส่งเข้า Google Sheets</button>
-  </div>
-
-  <!-- Summary Dashboard -->
-  <div class="card">
-    <div class="card-title">💰 สรุปยอดเงินและชั่วโมงทำงาน (รอบปัจจุบัน)</div>
-    <div class="summary-grid">
-      <div class="stat-box">
-        <div class="stat-label">วันมาทำงานจริง</div>
-        <div class="stat-val" id="sumDays">0 วัน</div>
-        <div class="stat-sub" id="sumTotalHours">รวม 0 ชม.</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">ค่าแรงปกติ (8 ชม.)</div>
-        <div class="stat-val" id="sumBasePay">0 บ.</div>
-        <div class="stat-sub" id="sumRegHours">0 ชม. (50 บ./ชม.)</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">ค่าล่วงเวลา (OT)</div>
-        <div class="stat-val" id="sumOtPay">0 บ.</div>
-        <div class="stat-sub" id="sumOtHours">0 ชม. (75 บ./ชม.)</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">วันหยุดนักขัตฤกษ์ / 2 แรง</div>
-        <div class="stat-val" id="sumHolidayPay">0 บ.</div>
-        <div class="stat-sub">ส่วนเพิ่มวันหยุด</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">ค่าคาราวาน (120/วัน)</div>
-        <div class="stat-val" id="sumCaravan">0 บ.</div>
-        <div class="stat-sub">เฉพาะวันมาทำงาน</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">เซเว่นเดย์ (7 วันติด)</div>
-        <div class="stat-val" id="sumSevenDay">0 บ.</div>
-        <div class="stat-sub">โบนัส 400 บ./รอบ</div>
-      </div>
-    </div>
-
-    <div class="bonus-bar">
-      <div id="diligenceText">🎯 สะสม 0/26 วัน (ครบ 26 วัน ได้เบี้ยขยัน +1,500 บ.)</div>
-      <div class="progress-track"><div class="progress-fill" id="diligenceBar"></div></div>
-    </div>
-
-    <div class="total-net">
-      <span>รวมรับสุทธิ:</span>
-      <span id="sumGrandTotal">0 บาท</span>
-    </div>
-
-    <div class="tools-grid">
-      <button class="btn btn-outline btn-sm" onclick="exportCSV()">📊 ส่งออก Excel (CSV)</button>
-      <button class="btn btn-outline btn-sm" onclick="syncAllPending()">☁️ ซิงค์รายการค้างส่ง</button>
-      <button class="btn btn-outline btn-sm" onclick="backupJSON()">📤 สำรองข้อมูล (JSON)</button>
-      <button class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFile').click()">📥 กู้คืนข้อมูล</button>
-      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)">
-    </div>
-  </div>
-
-  <!-- Google Sheets Connection Settings -->
-  <div class="card">
-    <details id="sheetsConfigBox">
-      <summary>☁️ สถานะเชื่อมต่อ Google Sheets (ตารางกลางหัวหน้างาน) <span>▾</span></summary>
-      <p class="hint" style="margin-top:8px;">
-        ระบบเชื่อมต่อกับตารางกลางเรียบร้อยแล้ว ข้อมูลที่บันทึกจะถูกส่งเข้า Google Sheets อัตโนมัติ
-      </p>
-      <div style="margin-top:8px;">
-        <label>Google Apps Script Web App URL</label>
-        <input type="url" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/...../exec">
-      </div>
-      <div class="row-flex" style="margin-top:8px;">
-        <button class="btn btn-success btn-sm" style="flex:1;" onclick="saveSheetsUrl()">💾 บันทึกลิงก์เชื่อมต่อ</button>
-        <button class="btn btn-outline btn-sm" onclick="testSheetsConnection()">ทดสอบส่ง</button>
-      </div>
-    </details>
-  </div>
-
-  <!-- Holidays Accordion -->
-  <div class="card">
-    <details>
-      <summary>🗓 ตั้งค่าวันหยุดนักขัตฤกษ์ G4S (แตะเพื่อดู / เพิ่มปีหน้า) <span>▾</span></summary>
-      <p class="hint" style="margin-top:8px;">
-        * วันหยุดนักขัตฤกษ์: มาทำงานได้ 2 แรง | หากเลือก OFF ยังได้ค่าแรง 8 ชม. (400 บ.) แต่ไม่นับเป็นวันทำงานและไม่นับ 7 วันติด
-      </p>
-      <div class="row-flex" style="margin-top:8px;">
-        <input type="date" id="newHolidayDate">
-        <input type="text" id="newHolidayName" placeholder="ชื่อวันหยุด">
-        <button class="btn btn-dark btn-sm" onclick="addHoliday()">➕ เพิ่ม</button>
-      </div>
-      <div class="holiday-list" id="holidayList"></div>
-    </details>
-  </div>
-
-  <!-- Records List -->
-  <div class="card">
-    <div class="card-title">📑 รายการบันทึกเวลา (แสดงแยกทุกส่วน)</div>
-    <div class="log-list" id="logList">
-      <div class="hint" style="text-align:center; padding: 20px;">ยังไม่มีรายการบันทึกในรอบตัดยอดนี้</div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Add Employee -->
-<div class="modal-backdrop" id="empModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>➕ เพิ่มรหัสพนักงาน 6 หลัก</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('empModal')">✕ ปิด</button>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <div>
-        <label>รหัสพนักงาน (6 หลัก)</label>
-        <input type="text" id="newEmpId" maxlength="6" pattern="\d{6}" placeholder="เช่น 102456">
-      </div>
-      <div>
-        <label>ชื่อ-สกุล (ระบุเพื่อให้หัวหน้างานเห็นในตารางกลาง)</label>
-        <input type="text" id="newEmpName" placeholder="เช่น นายสมชาย ใจดี">
-      </div>
-      <div>
-        <label>ตั้งรหัส PIN 4 หลัก (ล็อกข้อมูล)</label>
-        <input type="password" id="newEmpPin" maxlength="4" placeholder="ตัวเลข 4 หลัก">
-      </div>
-      <button class="btn btn-primary" onclick="createEmployee()">บันทึกผู้ใช้งาน</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: PIN Verification -->
-<div class="modal-backdrop" id="pinModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>🔒 ยืนยันรหัส PIN</h3>
-      <button class="btn btn-outline btn-sm" onclick="cancelPinSwitch()">✕ ปิด</button>
-    </div>
-    <p id="pinPromptText" style="font-size:13px; color:var(--muted); margin-top:0;"></p>
-    <input type="password" id="verifyPinInput" maxlength="4" placeholder="กรอก PIN 4 หลัก" style="margin-bottom:12px; text-align:center; font-size:20px; letter-spacing:6px;">
-    <button class="btn btn-primary" onclick="confirmPinSwitch()">ยืนยัน</button>
-  </div>
-</div>
-
-<script>
-  const DEFAULT_GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbwRSFIuB6jVaEmDkrtkWRDmHcwEkKhEc0kNJEP7skbILsIqfeni89l9V1r4Slsbpi1nwA/exec";
-
-  const RATE_REGULAR = 50;
-  const RATE_OT = 75;
-  const CARAVAN_PER_DAY = 120;
-  const SEVEN_DAY_BONUS = 400;
-  const DILIGENCE_TARGET = 26;
-  const DILIGENCE_BONUS = 1500;
-
-  const STATUS_LABELS = {
-    work: "✅ มาทำงาน",
-    holiday2x: "⭐ ทำงานวันหยุด (2 แรง)",
-    sick: "🏥 ลาป่วย",
-    personal: "📝 ลากิจ",
-    off: "🔴 OFF (หยุด)",
-    absent: "❌ ขาดงาน"
-  };
-
-  const DEFAULT_HOLIDAYS = {
-    "2026-01-01": "วันขึ้นปีใหม่",
-    "2026-03-03": "วันมาฆบูชา",
-    "2026-04-06": "วันจักรี",
-    "2026-04-13": "วันสงกรานต์",
-    "2026-04-14": "วันสงกรานต์",
-    "2026-04-15": "วันสงกรานต์",
-    "2026-05-01": "วันแรงงานแห่งชาติ",
-    "2026-05-04": "วันฉัตรมงคล",
-    "2026-06-01": "ชดเชยวันวิสาขบูชา",
-    "2026-06-03": "วันเฉลิมฯ พระราชินี",
-    "2026-07-28": "วันเฉลิมฯ ร.10",
-    "2026-08-12": "วันแม่แห่งชาติ",
-    "2026-10-13": "วันนวมินทรมหาราช",
-    "2026-10-23": "วันปิยมหาราช",
-    "2026-12-05": "วันพ่อแห่งชาติ",
-    "2026-12-10": "วันรัฐธรรมนูญ",
-    "2026-12-31": "วันสิ้นปี"
-  };
-
-  let state = {
-    sheetsUrl: DEFAULT_GOOGLE_SHEETS_URL,
-    currentEmp: "000001",
-    employees: {
-      "000001": { name: "ค่าเริ่มต้น", pin: "" }
-    },
-    holidays: { ...DEFAULT_HOLIDAYS },
-    records: {}
-  };
-
-  let pendingEmpId = null;
-
-  function loadState() {
-    const saved = localStorage.getItem("g4s_timesheet_v6");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        state = { ...state, ...parsed };
-        if (!state.sheetsUrl) {
-          state.sheetsUrl = DEFAULT_GOOGLE_SHEETS_URL;
-        }
-        if (!state.holidays || Object.keys(state.holidays).length === 0) {
-          state.holidays = { ...DEFAULT_HOLIDAYS };
-        }
-      } catch (e) { console.error(e); }
-    } else {
-      state.sheetsUrl = DEFAULT_GOOGLE_SHEETS_URL;
-    }
-    updateCloudBadge();
-  }
-
-  function saveState() {
-    localStorage.setItem("g4s_timesheet_v6", JSON.stringify(state));
-    updateCloudBadge();
-  }
-
-  function updateCloudBadge() {
-    const badge = document.getElementById("cloudStatusBadge");
-    const urlInput = document.getElementById("sheetsUrlInput");
-    if (urlInput) urlInput.value = state.sheetsUrl || DEFAULT_GOOGLE_SHEETS_URL;
-    if (state.sheetsUrl) {
-      badge.textContent = "☁️ เชื่อมต่อ Sheets แล้ว";
-      badge.classList.remove("offline");
-    } else {
-      badge.textContent = "⚠️ ยังไม่ใส่ลิงก์ Sheets";
-      badge.classList.add("offline");
-    }
-  }
-
-  function saveSheetsUrl() {
-    const url = document.getElementById("sheetsUrlInput").value.trim() || DEFAULT_GOOGLE_SHEETS_URL;
-    state.sheetsUrl = url;
-    saveState();
-    alert("บันทึกลิงก์เชื่อมต่อ Google Sheets เรียบร้อย!");
-  }
-
-  async function sendToGoogleSheets(payload) {
-    const targetUrl = state.sheetsUrl || DEFAULT_GOOGLE_SHEETS_URL;
-    if (!targetUrl) return false;
-    try {
-      await fetch(targetUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return true;
-    } catch (err) {
-      console.error("Sync failed:", err);
-      return false;
-    }
-  }
-
-  async function testSheetsConnection() {
-    const ok = await sendToGoogleSheets({
-      empId: state.currentEmp,
-      empName: state.employees[state.currentEmp]?.name || "ทดสอบระบบ",
-      date: new Date().toISOString().split("T")[0],
-      statusLabel: "ทดสอบการเชื่อมต่อ",
-      site: "-",
-      shiftLabel: "-",
-      regHours: 0,
-      otHours: 0,
-      basePay: 0,
-      otPay: 0,
-      holExtra: 0,
-      caravan: 0,
-      rowTotal: 0,
-      action: "ทดสอบระบบ"
-    });
-    alert(ok ? "✅ ส่งข้อมูลทดสอบสำเร็จ! กรุณาตรวจสอบแถวใหม่ใน Google Sheets ของคุณ" : "❌ ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต");
-  }
-
-  function formatThaiDate(dateStr) {
-    const [y, m, d] = dateStr.split("-").map(Number);
-    const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-    const days = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
-    const dt = new Date(y, m - 1, d);
-    return `${days[dt.getDay()]} ${d} ${months[m - 1]} ${y + 543}`;
-  }
-
-  function generateCycles() {
-    const select = document.getElementById("cycleSelect");
-    select.innerHTML = "";
-    const now = new Date();
-    for (let offset = -2; offset <= 1; offset++) {
-      let endYear = now.getFullYear();
-      let endMonth = now.getMonth() + offset;
-      const endDate = new Date(endYear, endMonth, 15);
-      const startDate = new Date(endDate.getFullYear(), endDate.getMonth() - 1, 16);
-
-      const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-16`;
-      const endStr = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-15`;
-
-      const opt = document.createElement("option");
-      opt.value = `${startStr}|${endStr}`;
-      opt.textContent = `รอบ ${formatThaiDate(startStr)} – ${formatThaiDate(endStr)}`;
-
-      if (now >= startDate && now <= new Date(endDate.getFullYear(), endDate.getMonth(), 15, 23, 59, 59)) {
-        opt.selected = true;
-      }
-      select.appendChild(opt);
-    }
-    if (!select.value && select.options.length > 0) {
-      select.selectedIndex = select.options.length - 2;
-    }
-  }
-
-  function onCycleChange() {
-    const val = document.getElementById("cycleSelect").value;
-    if (!val) return;
-    const [startStr, endStr] = val.split("|");
-    const [ey, em] = endStr.split("-").map(Number);
-
-    let payDate = new Date(ey, em, 0);
-    if (payDate.getDay() === 0) payDate.setDate(payDate.getDate() - 2);
-    if (payDate.getDay() === 6) payDate.setDate(payDate.getDate() - 1);
-    const payStr = `${payDate.getFullYear()}-${String(payDate.getMonth() + 1).padStart(2, '0')}-${String(payDate.getDate()).padStart(2, '0')}`;
-    document.getElementById("paydayInfo").textContent = `💵 วันรับเงินเดือนโดยประมาณ: ${formatThaiDate(payStr)}`;
-
-    const dateSelect = document.getElementById("workDate");
-    dateSelect.innerHTML = `<option value="">-- แตะเลือกวันที่ --</option>`;
-    let cur = new Date(startStr + "T00:00:00");
-    const end = new Date(endStr + "T00:00:00");
-    const todayStr = new Date().toISOString().split("T")[0];
-
-    while (cur <= end) {
-      const dStr = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-      const opt = document.createElement("option");
-      opt.value = dStr;
-      const hol = state.holidays[dStr] ? ` [นักขัตฯ: ${state.holidays[dStr]}]` : "";
-      opt.textContent = `${formatThaiDate(dStr)}${hol}`;
-      if (dStr === todayStr) opt.selected = true;
-      dateSelect.appendChild(opt);
-      cur.setDate(cur.getDate() + 1);
-    }
-
-    renderLogsAndSummary();
-  }
-
-  function renderEmployees() {
-    const select = document.getElementById("empSelect");
-    select.innerHTML = "";
-    Object.keys(state.employees).forEach(id => {
-      const emp = state.employees[id];
-      const opt = document.createElement("option");
-      opt.value = id;
-      opt.textContent = `${id} (${emp.name})${emp.pin ? ' 🔒' : ''}`;
-      if (id === state.currentEmp) opt.selected = true;
-      select.appendChild(opt);
-    });
-  }
-
-  document.getElementById("empSelect").addEventListener("change", function(e) {
-    const targetId = e.target.value;
-    const emp = state.employees[targetId];
-    if (emp && emp.pin) {
-      pendingEmpId = targetId;
-      e.target.value = state.currentEmp;
-      document.getElementById("pinPromptText").textContent = `กรุณากรอก PIN 4 หลักสำหรับรหัส ${targetId}`;
-      document.getElementById("verifyPinInput").value = "";
-      document.getElementById("pinModal").classList.add("active");
-    } else {
-      state.currentEmp = targetId;
-      saveState();
-      renderLogsAndSummary();
-    }
-  });
-
-  function confirmPinSwitch() {
-    const input = document.getElementById("verifyPinInput").value;
-    if (pendingEmpId && state.employees[pendingEmpId].pin === input) {
-      state.currentEmp = pendingEmpId;
-      pendingEmpId = null;
-      saveState();
-      renderEmployees();
-      renderLogsAndSummary();
-      closeModal("pinModal");
-    } else {
-      alert("รหัส PIN ไม่ถูกต้อง!");
-    }
-  }
-
-  function cancelPinSwitch() {
-    pendingEmpId = null;
-    closeModal("pinModal");
-  }
-
-  function openAddEmpModal() {
-    document.getElementById("newEmpId").value = "";
-    document.getElementById("newEmpName").value = "";
-    document.getElementById("newEmpPin").value = "";
-    document.getElementById("empModal").classList.add("active");
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("active");
-  }
-
-  function createEmployee() {
-    const id = document.getElementById("newEmpId").value.trim();
-    const name = document.getElementById("newEmpName").value.trim() || "พนักงาน G4S";
-    const pin = document.getElementById("newEmpPin").value.trim();
-
-    if (!/^\d{6}$/.test(id)) {
-      alert("กรุณากรอกรหัสพนักงานเป็นตัวเลข 6 หลัก");
-      return;
-    }
-    if (pin && !/^\d{4}$/.test(pin)) {
-      alert("รหัส PIN ต้องเป็นตัวเลข 4 หลัก");
-      return;
-    }
-    state.employees[id] = { name, pin };
-    state.currentEmp = id;
-    saveState();
-    renderEmployees();
-    renderLogsAndSummary();
-    closeModal("empModal");
-  }
-
-  document.querySelectorAll('input[name="workStatus"]').forEach(radio => {
-    radio.addEventListener("change", function() {
-      const needsShift = (this.value === "work" || this.value === "holiday2x");
-      document.getElementById("workDetailsGroup").style.display = needsShift ? "block" : "none";
-    });
-  });
-
-  function calculatePayBreakdown(rec) {
-    const isHoliday = Boolean(state.holidays[rec.date]);
-    const isActualWork = (rec.status === "work" || rec.status === "holiday2x");
-    const basePay = rec.regHours * RATE_REGULAR;
-    const otPay = rec.otHours * RATE_OT;
-    let holExtra = 0;
-    let caravan = 0;
-
-    if (rec.status === "holiday2x" || (rec.status === "work" && isHoliday)) {
-      holExtra = (rec.regHours * RATE_REGULAR) + (rec.otHours * (RATE_OT - RATE_REGULAR));
-    }
-    if (isActualWork) {
-      caravan = CARAVAN_PER_DAY;
-    }
-    return {
-      basePay,
-      otPay,
-      holExtra,
-      caravan,
-      rowTotal: basePay + otPay + holExtra + caravan
-    };
-  }
-
-  async function saveRecord() {
-    const dateStr = document.getElementById("workDate").value;
-    if (!dateStr) {
-      alert("กรุณาเลือกวันที่ทำงาน");
-      return;
-    }
-    const status = document.querySelector('input[name="workStatus"]:checked').value;
-    const site = document.getElementById("siteSelect").value || "-";
-    const shiftVal = document.getElementById("shiftSelect").value;
-
-    let regHours = 0, otHours = 0, shiftLabel = "-";
-    if (status === "work" || status === "holiday2x") {
-      if (!shiftVal) {
-        alert("กรุณาเลือกช่วงเวลาเข้า-ออกงาน");
-        return;
-      }
-      const parts = shiftVal.split("|");
-      regHours = Number(parts[0]);
-      otHours = Number(parts[1]);
-      shiftLabel = parts[2];
-    } else if (status === "sick") {
-      regHours = 8;
-      shiftLabel = "ลาป่วย (8 ชม.)";
-    } else if (status === "off") {
-      if (state.holidays[dateStr]) {
-        regHours = 8;
-        shiftLabel = "OFF วันหยุดนักขัตฤกษ์ (ได้ 8 ชม.)";
-      } else {
-        shiftLabel = "วันหยุดประจำสัปดาห์ (OFF)";
-      }
-    } else if (status === "personal") {
-      shiftLabel = "ลากิจ";
-    } else if (status === "absent") {
-      shiftLabel = "ขาดงาน";
-    }
-
-    if (!state.records[state.currentEmp]) {
-      state.records[state.currentEmp] = {};
-    }
-
-    const recObj = {
-      date: dateStr,
-      status,
-      site: (status === "work" || status === "holiday2x") ? site : "-",
-      shiftLabel,
-      regHours,
-      otHours,
-      synced: false
-    };
-
-    const btn = document.getElementById("saveBtn");
-    btn.disabled = true;
-    btn.textContent = "⏳ กำลังบันทึกและส่งข้อมูล...";
-
-    const pay = calculatePayBreakdown(recObj);
-    const empName = state.employees[state.currentEmp]?.name || "-";
-
-    const sent = await sendToGoogleSheets({
-      empId: state.currentEmp,
-      empName,
-      date: dateStr,
-      statusLabel: STATUS_LABELS[status] || status,
-      site: recObj.site,
-      shiftLabel,
-      regHours,
-      otHours,
-      ...pay,
-      action: "บันทึกเวลา"
-    });
-    recObj.synced = sent;
-
-    state.records[state.currentEmp][dateStr] = recObj;
-    saveState();
-    renderLogsAndSummary();
-
-    btn.disabled = false;
-    btn.textContent = "💾 บันทึกข้อมูล & ส่งเข้า Google Sheets";
-
-    alert(recObj.synced
-      ? "✅ บันทึกและส่งข้อมูลเข้า Google Sheets เรียบร้อย!"
-      : "⚠️ บันทึกในเครื่องแล้ว แต่ส่งเข้า Google Sheets ไม่สำเร็จ (กดซิงค์ภายหลังได้เมื่อมีเน็ต)");
-  }
-
-  async function syncAllPending() {
-    const empRecords = state.records[state.currentEmp] || {};
-    const empName = state.employees[state.currentEmp]?.name || "-";
-    let count = 0;
-
-    for (const dStr of Object.keys(empRecords)) {
-      const rec = empRecords[dStr];
-      if (!rec.synced) {
-        const pay = calculatePayBreakdown(rec);
-        const ok = await sendToGoogleSheets({
-          empId: state.currentEmp,
-          empName,
-          date: rec.date,
-          statusLabel: STATUS_LABELS[rec.status] || rec.status,
-          site: rec.site,
-          shiftLabel: rec.shiftLabel,
-          regHours: rec.regHours,
-          otHours: rec.otHours,
-          ...pay,
-          action: "ซิงค์ย้อนหลัง"
-        });
-        if (ok) {
-          rec.synced = true;
-          count++;
-        }
-      }
-    }
-    saveState();
-    renderLogsAndSummary();
-    alert(count > 0 ? `✅ ซิงค์ข้อมูลเข้า Google Sheets สำเร็จ ${count} รายการ` : "ไม่มีรายการค้างส่ง ข้อมูลทั้งหมดเป็นปัจจุบันแล้ว");
-  }
-
-  async function deleteRecord(dateStr) {
-    if (confirm(`ต้องการลบรายการวันที่ ${formatThaiDate(dateStr)} ใช่หรือไม่?`)) {
-      const rec = state.records[state.currentEmp][dateStr];
-      if (rec) {
-        await sendToGoogleSheets({
-          empId: state.currentEmp,
-          empName: state.employees[state.currentEmp]?.name || "-",
-          date: dateStr,
-          statusLabel: STATUS_LABELS[rec.status] || rec.status,
-          site: rec.site,
-          shiftLabel: rec.shiftLabel,
-          regHours: 0,
-          otHours: 0,
-          basePay: 0,
-          otPay: 0,
-          holExtra: 0,
-          caravan: 0,
-          rowTotal: 0,
-          action: "❌ ยกเลิก/ลบรายการ"
-        });
-      }
-      delete state.records[state.currentEmp][dateStr];
-      saveState();
-      renderLogsAndSummary();
-    }
-  }
-
-  function renderLogsAndSummary() {
-    const cycleVal = document.getElementById("cycleSelect").value;
-    if (!cycleVal) return;
-    const [startStr, endStr] = cycleVal.split("|");
-    const empRecords = state.records[state.currentEmp] || {};
-
-    const dates = Object.keys(empRecords)
-      .filter(d => d >= startStr && d <= endStr)
-      .sort();
-
-    let totalWorkDays = 0;
-    let totalRegHours = 0;
-    let totalOtHours = 0;
-    let sumBasePay = 0;
-    let sumOtPay = 0;
-    let sumHolidayExtra = 0;
-    let sumCaravan = 0;
-
-    let currentStreak = 0;
-    let hasSevenDayBonus = false;
-
-    let iter = new Date(startStr + "T00:00:00");
-    const endDt = new Date(endStr + "T00:00:00");
-    while (iter <= endDt) {
-      const dStr = `${iter.getFullYear()}-${String(iter.getMonth() + 1).padStart(2, '0')}-${String(iter.getDate()).padStart(2, '0')}`;
-      const rec = empRecords[dStr];
-      if (rec && (rec.status === "work" || rec.status === "holiday2x")) {
-        currentStreak++;
-        if (currentStreak >= 7) hasSevenDayBonus = true;
-      } else {
-        currentStreak = 0;
-      }
-      iter.setDate(iter.getDate() + 1);
-    }
-
-    const logList = document.getElementById("logList");
-    logList.innerHTML = "";
-
-    if (dates.length === 0) {
-      logList.innerHTML = `<div class="hint" style="text-align:center; padding: 20px;">ยังไม่มีรายการบันทึกในรอบตัดยอดนี้</div>`;
-    }
-
-    dates.forEach(dStr => {
-      const rec = empRecords[dStr];
-      const pay = calculatePayBreakdown(rec);
-      const isActualWork = (rec.status === "work" || rec.status === "holiday2x");
-
-      if (isActualWork) totalWorkDays++;
-      totalRegHours += rec.regHours;
-      totalOtHours += rec.otHours;
-      sumBasePay += pay.basePay;
-      sumOtPay += pay.otPay;
-      sumHolidayExtra += pay.holExtra;
-      sumCaravan += pay.caravan;
-
-      const syncBadge = rec.synced
-        ? `<span class="sync-tag sync-ok">☁️ ส่งแล้ว</span>`
-        : `<span class="sync-tag sync-wait">⏳ รอซิงค์</span>`;
-
-      const card = document.createElement("div");
-      card.className = "log-card";
-      card.innerHTML = `
-        <div class="log-header">
-          <span class="log-date">${formatThaiDate(dStr)}${syncBadge}</span>
-          <span class="log-badge">${STATUS_LABELS[rec.status] || rec.status}</span>
-        </div>
-        <div class="log-meta">
-          🏢 หน่วยงาน: <strong>${rec.site}</strong><br>
-          ⏰ เวลา: ${rec.shiftLabel} (${rec.regHours + rec.otHours} ชม.)
-        </div>
-        <div class="log-breakdown">
-          <div><span>ค่าแรงปกติ</span><strong>${pay.basePay.toLocaleString()} บ.</strong></div>
-          <div><span>ค่า OT</span><strong>${pay.otPay.toLocaleString()} บ.</strong></div>
-          <div><span>วันหยุด/2แรง</span><strong>${pay.holExtra.toLocaleString()} บ.</strong></div>
-          <div><span>ค่าคาราวาน</span><strong>${pay.caravan.toLocaleString()} บ.</strong></div>
-          <div><span>ชม.ปกติ/OT</span><strong>${rec.regHours}/${rec.otHours} ชม.</strong></div>
-        </div>
-        <div class="log-footer">
-          <button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fecaca;" onclick="deleteRecord('${dStr}')">🗑 ลบ</button>
-          <span class="log-total">รวม ${pay.rowTotal.toLocaleString()} บาท</span>
-        </div>
-      `;
-      logList.appendChild(card);
-    });
-
-    const sevenDayPay = hasSevenDayBonus ? SEVEN_DAY_BONUS : 0;
-    const diligencePay = totalWorkDays >= DILIGENCE_TARGET ? DILIGENCE_BONUS : 0;
-    const grandTotal = sumBasePay + sumOtPay + sumHolidayExtra + sumCaravan + sevenDayPay + diligencePay;
-
-    document.getElementById("sumDays").textContent = `${totalWorkDays} วัน`;
-    document.getElementById("sumTotalHours").textContent = `รวม ${totalRegHours + totalOtHours} ชม.`;
-    document.getElementById("sumBasePay").textContent = `${sumBasePay.toLocaleString()} บ.`;
-    document.getElementById("sumRegHours").textContent = `${totalRegHours} ชม.`;
-    document.getElementById("sumOtPay").textContent = `${sumOtPay.toLocaleString()} บ.`;
-    document.getElementById("sumOtHours").textContent = `${totalOtHours} ชม.`;
-    document.getElementById("sumHolidayPay").textContent = `${sumHolidayExtra.toLocaleString()} บ.`;
-    document.getElementById("sumCaravan").textContent = `${sumCaravan.toLocaleString()} บ.`;
-    document.getElementById("sumSevenDay").textContent = `${sevenDayPay.toLocaleString()} บ.`;
-
-    const pct = Math.min(100, Math.round((totalWorkDays / DILIGENCE_TARGET) * 100));
-    document.getElementById("diligenceBar").style.width = `${pct}%`;
-    document.getElementById("diligenceText").textContent = totalWorkDays >= DILIGENCE_TARGET
-      ? `🎉 ยินดีด้วย! ครบ ${totalWorkDays}/${DILIGENCE_TARGET} วัน ได้รับเบี้ยขยัน +${DILIGENCE_BONUS.toLocaleString()} บ.`
-      : `🎯 สะสม ${totalWorkDays}/${DILIGENCE_TARGET} วัน (ครบ 26 วัน ได้เบี้ยขยัน +1,500 บ.)`;
-
-    document.getElementById("sumGrandTotal").textContent = `${grandTotal.toLocaleString()} บาท`;
-  }
-
-  function renderHolidays() {
-    const list = document.getElementById("holidayList");
-    list.innerHTML = "";
-    Object.keys(state.holidays).sort().forEach(dStr => {
-      const item = document.createElement("div");
-      item.className = "holiday-item";
-      item.innerHTML = `
-        <span><strong>${formatThaiDate(dStr)}</strong> : ${state.holidays[dStr]}</span>
-        <button class="btn btn-outline btn-sm" style="padding:4px 8px; color:var(--danger);" onclick="removeHoliday('${dStr}')">ลบ</button>
-      `;
-      list.appendChild(item);
-    });
-  }
-
-  function addHoliday() {
-    const dStr = document.getElementById("newHolidayDate").value;
-    const name = document.getElementById("newHolidayName").value.trim();
-    if (!dStr || !name) {
-      alert("กรุณาระบุวันที่และชื่อวันหยุด");
-      return;
-    }
-    state.holidays[dStr] = name;
-    saveState();
-    renderHolidays();
-    onCycleChange();
-    document.getElementById("newHolidayDate").value = "";
-    document.getElementById("newHolidayName").value = "";
-  }
-
-  function removeHoliday(dStr) {
-    delete state.holidays[dStr];
-    saveState();
-    renderHolidays();
-    onCycleChange();
-  }
-
-  function exportCSV() {
-    const cycleVal = document.getElementById("cycleSelect").value;
-    const [startStr, endStr] = cycleVal.split("|");
-    const empRecords = state.records[state.currentEmp] || {};
-    const dates = Object.keys(empRecords).filter(d => d >= startStr && d <= endStr).sort();
-
-    let csv = "\uFEFFวันที่,สถานะ,หน่วยงาน,ช่วงเวลา,ชม.ปกติ,ชม.OT,ค่าแรงปกติ,ค่าOT,ค่าวันหยุด2แรง,ค่าคาราวาน,รวม(บาท)\n";
-    dates.forEach(d => {
-      const r = empRecords[d];
-      const pay = calculatePayBreakdown(r);
-      csv += `"${d}","${r.status}","${r.site}","${r.shiftLabel}",${r.regHours},${r.otHours},${pay.basePay},${pay.otPay},${pay.holExtra},${pay.caravan},${pay.rowTotal}\n`;
-    });
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `timesheet_${state.currentEmp}_${startStr}_to_${endStr}.csv`;
-    link.click();
-  }
-
-  function backupJSON() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `g4s_backup_${new Date().toISOString().split("T")[0]}.json`;
-    link.click();
-  }
-
-  function restoreJSON(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        const imported = JSON.parse(e.target.result);
-        if (imported && imported.employees) {
-          state = imported;
-          if (!state.sheetsUrl) state.sheetsUrl = DEFAULT_GOOGLE_SHEETS_URL;
-          saveState();
-          init();
-          alert("กู้คืนข้อมูลสำเร็จ!");
-        }
-      } catch (err) {
-        alert("ไฟล์สำรองข้อมูลไม่ถูกต้อง");
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  function init() {
-    loadState();
-    renderEmployees();
-    generateCycles();
-    document.getElementById("cycleSelect").addEventListener("change", onCycleChange);
-    onCycleChange();
-    renderHolidays();
-  }
-
-  init();
-</script>
-</body>
-</html>
+        <div class="label-row">
